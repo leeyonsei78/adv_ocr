@@ -160,6 +160,24 @@ def test_review_number_shape_gives_uncertain_not_missing():
     assert [f for f in res2.findings if f.rule_id == "REQ-001"][0].status == "ok"
 
 
+# ---------------- 심의필(미심의 스크리닝) ----------------
+def test_review_stamp_screening():
+    from datetime import date
+    none = check_file([page("보험료 0원 암보험")], RULES, {})
+    f = [x for x in none.findings if x.rule_id == "STAMP-001"][0]
+    assert f.status == "review" and f.severity == "high" and "미심의" in f.title
+
+    ok = check_file([page("준법감시인 확인필 제2026-M01280호 (2026.09.15~2027.09.14)")], RULES, {},
+                    today=date(2026, 12, 16))
+    g = [x for x in ok.findings if x.rule_id == "STAMP-001"][0]
+    assert g.status == "ok"
+
+    exp = check_file([page("준법감시인 확인필 제2025-M01280호 (2024.09.15~2025.09.14)")], RULES, {},
+                     today=date(2026, 12, 16))
+    e = [x for x in exp.findings if x.rule_id == "STAMP-001"][0]
+    assert e.status == "review" and "만료" in e.title
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

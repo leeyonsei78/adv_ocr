@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import difflib
+import datetime as dt
 import re
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -184,6 +185,107 @@ def check_required(pages: list, rules: dict, active_types: set, types_known: boo
                        f"(OCR 누락 가능성이 있으니 원본 확인){note}",
                 page=file_name, basis=rule.get("basis", ""), query=rule["name"]))
     return findings, skipped
+
+
+# ----------------------------------------------------------------------------
+# 1-1) 심의필(미심의 스크리닝) — 문구·번호·유효기간
+# ----------------------------------------------------------------------------
+def check_review_stamp(pages: list, rules: dict, today=None) -> list:
+    """광고물에서 '준법감시인 확인필' 문구·번호·유효기간을 읽어 미심의 의심을 표시한다.
+
+    - 문구+번호+유효기간(기준일 이내) → ok
+    - 유효기간 종료·시작 전 → review(중/낮음)
+    - 문구·번호 중 한쪽만 → review(불확실)
+    - 둘 다 없음 → review(high, '미심의 의심')
+    """
+    cfg = rules.get("review_stamp") or {}
+    if not cfg or cfg.get("enabled", True) is False:
+        return []
+    findings = []
+    file_name = pages[0].file if pages else ""
+    all_groups = [(p, g) for p in pages for g in page_groups(p)]
+    whole = "".join(g.text for _, g in all_groups)
+    basis = cfg.get("basis", "")
+
+    def _first(patterns):
+        for pat in patterns or []:
+            m = re.search(pat, whole)
+            if m:
+                return m
+        return None
+
+    pm = _first(cfg.get("phrase_patterns"))
+    nm = _first(cfg.get("number_patterns"))
+    vm = _first(cfg.get("validity_patterns"))
+
+    if not pm and not nm:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="high", status="review",
+            title="미심의 의심: 심의필 문구·번호 없음",
+            detail="광고물 어디에서도 '준법감시인 확인필' 문구나 심의필 번호를 찾지 못했습니다. "
+                   "(작은 글씨·별도 페이지는 원본에서 육안 확인; 확정은 심사자·협회 확인 몫)",
+            page=file_name, matched_text="", basis=basis, query="준법감시인 심의"))
+        return findings
+
+    if pm and not nm:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="medium", status="review",
+            title="심의필 번호 미확인",
+            detail=f"'준법감시인 확인필' 문구는 있으나 번호가 판독되지 않았습니다: “{pm.group(0)}”",
+            page=file_name, matched_text=pm.group(0), basis=basis, query="심의필 번호"))
+        return findings
+
+    if nm and not pm:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="medium", status="review",
+            title="심의필 문구 불확실: 번호 형식만 확인",
+            detail=f"번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “{nm.group(0)}”",
+            page=file_name, matched_text=nm.group(0), basis=basis, query="심의필 번호"))
+        return findings
+
+    # 문구 + 번호 모두 있음
+    if not vm:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="low", status="review",
+            title="심의필 유효기간 미표기",
+            detail=f"심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “{pm.group(0)} {nm.group(0)}”",
+            page=file_name, matched_text=f"{pm.group(0)} {nm.group(0)}", basis=basis))
+        return findings
+
+    today = today or dt.date.today()
+    if isinstance(today, dt.datetime):
+        today = today.date()
+    try:
+        g = [int(x) for x in vm.groups()[:6]]
+        a = dt.date(g[0], g[1], g[2])
+        b = dt.date(g[3], g[4], g[5])
+    except (ValueError, TypeError):
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="low", status="review",
+            title="심의필 유효기간 형식 확인 필요",
+            detail=f"유효기간 표기가 있으나 날짜로 읽지 못했습니다: “{vm.group(0)}”",
+            page=file_name, matched_text=vm.group(0), basis=basis))
+        return findings
+
+    if b < today:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="medium", status="review",
+            title="심의 유효기간 만료 의심",
+            detail=f"심의필 유효기간이 {b} 에 종료되었습니다 (기준일 {today}). 새 심의를 받았는지 확인하세요.",
+            page=file_name, matched_text=vm.group(0), basis=basis))
+    elif a > today:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="low", status="review",
+            title="심의 유효기간 시작 전",
+            detail=f"유효기간 시작일({a})이 기준일({today}) 이후입니다.",
+            page=file_name, matched_text=vm.group(0), basis=basis))
+    else:
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="info", status="ok",
+            title="심의필 확인: 문구·번호·유효기간",
+            detail=f"심의필 문구·번호·유효기간이 확인됐습니다: “{pm.group(0)} {nm.group(0)} ({a} ~ {b})” (기준일 {today}).",
+            page=file_name, matched_text=f"{pm.group(0)} {nm.group(0)}", basis=basis))
+    return findings
 
 
 # ----------------------------------------------------------------------------
@@ -614,6 +716,7 @@ def check_file(pages: list, rules: dict, master: dict, ref_index=None,
     types_known = bool(types)
 
     findings, skipped = check_required(pages, rules, types, types_known)
+    findings += check_review_stamp(pages, rules, today)
     for page in pages:
         groups = page_groups(page)
         findings += check_prohibited(page, groups, rules)
