@@ -160,8 +160,61 @@ def test_review_number_shape_gives_uncertain_not_missing():
     assert [f for f in res2.findings if f.rule_id == "REQ-001"][0].status == "ok"
 
 
-# ---------------- 심의필(미심의 스크리닝) ----------------
-def test_review_stamp_screening():
+# ---------------- alt 텍스트 ≠ 이미지 인쇄 내용 (META-001) ----------------
+def _img_page(name, *lines):
+    """이미지 1장짜리 페이지 (META-001 은 파일명 stem 으로 메타데이터를 찾는다)."""
+    return AdPage(file=name, label="image", blocks=[TextBlock(text=t, source="ocr") for t in lines])
+
+
+def test_alt_mismatch_heungkuk_stamp_date():
+    # 흥국생명 heungkuk_01 실제 패턴: alt 는 2025.3.10, 이미지에는 2025.3.19 (같은 연도·월, 일이 다름)
+    meta = {"heungkuk_01": {"alt": "준법감시필 25-FA1-000015(2025.3.10~2026.3.18)"}}
+    res = check_file([_img_page("heungkuk_01.png", "(무)흥국생명 다재다능1540보험",
+                                "준법감시필 25-FA1-000015 (2025.3.19~2026.3.18)")],
+                     RULES, {}, alt_metadata=meta)
+    f = [x for x in res.findings if x.rule_id == "META-001"]
+    assert f and f[0].status == "review" and "2025-03-10" in f[0].matched_text
+
+
+def test_alt_mismatch_event_period():
+    # 흥국생명 heungkuk_02 실제 패턴: alt 이벤트 기간 2025.05.29 ↔ 이미지 2024.01.11
+    meta = {"heungkuk_02": {"alt": "고객감사 이벤트 대출 금리 할인 기간 2025.05.29 ~ 2026.12.31"}}
+    res = check_file([_img_page("heungkuk_02.png", "고객감사 이벤트",
+                                "기간 2024.01.11~2026.12.31")], RULES, {}, alt_metadata=meta)
+    assert [x for x in res.findings if x.rule_id == "META-001"]
+
+
+def test_alt_match_and_missing_metadata_are_silent():
+    # alt 와 이미지가 일치하면(같은 날짜) 지적 없음. 메타데이터가 없어도 조용히 건너뛴다(조건 A).
+    meta = {"shinhan_01": {"alt": "치아보험 심의필 202608-119-10(2026.08.20~2027.08.19)"}}
+    res = check_file([_img_page("shinhan_01.png", "준법감시인 심의필 202608-119-10(2026.08.20~2027.08.19)")],
+                     RULES, {}, alt_metadata=meta)
+    assert not [x for x in res.findings if x.rule_id == "META-001"]
+
+    res2 = check_file([_img_page("heungkuk_01.png", "준법감시필 25-FA1-000015(2025.3.19~2026.3.18)")],
+                      RULES, {})   # alt_metadata 없음 = 조건 A
+    assert not [x for x in res2.findings if x.rule_id == "META-001"]
+
+
+def test_alt_empty_or_overlay_note_is_skipped():
+    # alt 없음/(HTML 오버레이) 표기는 비교 대상 아님
+    meta = {"samsung_01": {"alt": "(alt 없음)"}, "kblife_02": {"alt": "(배너 문구는 HTML 오버레이)"}}
+    res = check_file([_img_page("samsung_01.png", "150%"), _img_page("kblife_02.png", "10,000")],
+                     RULES, {}, alt_metadata=meta)
+    assert not [x for x in res.findings if x.rule_id == "META-001"]
+
+
+def test_alt_mismatch_disabled_by_rule_config():
+    import copy
+    rules = copy.deepcopy(RULES)
+    rules["alt_mismatch"]["enabled"] = False
+    meta = {"heungkuk_01": {"alt": "심의필 25-FA1-000015(2025.3.10~2026.3.18)"}}
+    res = check_file([_img_page("heungkuk_01.png", "준법감시필 25-FA1-000015(2025.3.19~2026.3.18)")],
+                     rules, {}, alt_metadata=meta)
+    assert not [x for x in res.findings if x.rule_id == "META-001"]
+
+
+# ---------------- 심의필(미심의 스크리닝) ----------------def test_review_stamp_screening():
     from datetime import date
     none = check_file([page("보험료 0원 암보험")], RULES, {})
     f = [x for x in none.findings if x.rule_id == "STAMP-001"][0]

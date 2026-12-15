@@ -190,6 +190,74 @@ def check_required(pages: list, rules: dict, active_types: set, types_known: boo
 # ----------------------------------------------------------------------------
 # 1-1) 심의필(미심의 스크리닝) — 문구·번호·유효기간
 # ----------------------------------------------------------------------------
+def _parse_dates(text: str) -> list:
+    """텍스트에서 날짜(연-월-일)를 찾아 dt.date 목록으로. 2025.3.19 / 2025-03-19 / 2025/3/19 형태."""
+    out = []
+    for m in re.finditer(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})", text or ""):
+        try:
+            out.append(dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+        except ValueError:
+            continue
+    return out
+
+
+def check_alt_mismatch(pages: list, rules: dict, metadata: Optional[dict] = None) -> list:
+    """META-001: alt 텍스트(이미지 메타데이터)와 이미지 안 텍스트의 날짜·심의기간 불일치 탐지.
+
+    근거 표본: 흥국생명 메인 배너 2건(2026-12-16 파일럿)
+      - heungkuk_01: alt 심의 기간 시작일 2025.3.10 ↔ 이미지 인쇄 2025.3.19
+      - heungkuk_02: alt 이벤트 기간 2025.05.29~2026.12.31 ↔ 이미지 인쇄 2024.01.11~2026.12.31
+    alt는 검색·스크린리더에 노출되는 광고 내용의 일부이므로, 이미지에 인쇄된 내용과
+    어긋나면 어느 쪽이 옳은지(수정 전 잔재인지) 원본 대조가 필요하다.
+
+    metadata: {item_id: {"alt": str, "page_text_snippet": str, ...}} 형태의 항목별 메타데이터.
+    파일명이 item_id 와 일치할 때(예: heungkuk_01.png) 검사한다.
+    """
+    cfg = rules.get("alt_mismatch") or {}
+    if not cfg or cfg.get("enabled", True) is False or not metadata:
+        return []
+    findings = []
+    min_days = int(cfg.get("min_day_diff", 1))
+    basis = cfg.get("basis", "")
+    for page in pages:
+        stem = re.sub(r"\.[A-Za-z0-9]+$", "", page.file or "")
+        meta = metadata.get(stem)
+        if not meta:
+            continue
+        alt = meta.get("alt") or ""
+        # alt 가 비었거나 '이미지에 문구 없음'을 알리는 자리표시자 표기는 비교 대상 아님
+        if not alt or "alt 없음" in alt or "HTML" in alt:
+            continue
+        ocr_text = "".join(g.text for g in page_groups(page))
+        alt_dates = _parse_dates(alt)
+        img_dates = _parse_dates(ocr_text)
+        if not alt_dates or not img_dates:
+            continue
+        # 이미지 쪽에 없는 alt 날짜(최소 min_days 이상 어긋남)를 찾는다
+        diffs = []
+        for ad in alt_dates:
+            nearest = min(abs((ad - bd).days) for bd in img_dates)
+            if nearest >= min_days:
+                diffs.append((ad, nearest))
+        if not diffs:
+            continue
+        diffs.sort(key=lambda t: t[1], reverse=True)
+        ad, gap = diffs[0]
+        findings.append(Finding(
+            rule_id="META-001", category="required", severity=cfg.get("severity", "medium"), status="review",
+            title="alt 텍스트와 이미지 인쇄 내용의 날짜 불일치",
+            detail=f"alt 에는 {ad.isoformat()} 이 있으나 이미지 OCR 텍스트의 날짜와 {gap}일 이상 어긋납니다. "
+                   f"(alt: “{_snippet_short(alt, 80)}” / 이미지: “{_snippet_short(ocr_text, 80)}”) "
+                   "어느 쪽이 옳은 값인지 원본에서 확인하세요 — alt 는 검색·스크린리더에도 노출됩니다.",
+            page=page.page_id, matched_text=ad.isoformat(), basis=basis, query="alt 텍스트 이미지 불일치 심의기간"))
+    return findings
+
+
+def _snippet_short(text: str, limit: int = 80) -> str:
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return t if len(t) <= limit else t[:limit] + "…"
+
+
 def check_review_stamp(pages: list, rules: dict, today=None) -> list:
     """광고물에서 '준법감시인 확인필' 문구·번호·유효기간을 읽어 미심의 의심을 표시한다.
 
@@ -708,7 +776,8 @@ class FileResult:
 
 def check_file(pages: list, rules: dict, master: dict, ref_index=None,
                product_id: Optional[str] = None, product_types: Optional[list] = None,
-               related_k: int = 3, checklist_cfg: Optional[dict] = None, today=None) -> FileResult:
+               related_k: int = 3, checklist_cfg: Optional[dict] = None, today=None,
+               alt_metadata: Optional[dict] = None) -> FileResult:
     products = detect_products(pages, master, product_id)
     types = set(product_types or [])
     for p in products:
@@ -717,6 +786,7 @@ def check_file(pages: list, rules: dict, master: dict, ref_index=None,
 
     findings, skipped = check_required(pages, rules, types, types_known)
     findings += check_review_stamp(pages, rules, today)
+    findings += check_alt_mismatch(pages, rules, alt_metadata)
     for page in pages:
         groups = page_groups(page)
         findings += check_prohibited(page, groups, rules)

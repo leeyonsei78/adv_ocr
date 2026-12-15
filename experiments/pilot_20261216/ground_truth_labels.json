@@ -1,0 +1,152 @@
+{
+  "project": "adv_ocr_pilot",
+  "purpose": "12건 파일럿 표본의 검증된 기준 라벨. OCR/LLM 판정 정확도를 잴 때의 정답이며, 확대 육안 확인으로 채웠다. '만료 의심'은 갱신·연장 여부가 미확인임을 뜬다(위반 확정이 아님).",
+  "labeled_at": "2026-12-16T08:10:00+09:00",
+  "labeling_method": "브라우저 확대·픽셀 육안 확인 + 페이지 HTML(alt·주변 텍스트) 대조",
+  "labels": [
+    {
+      "id": "lina_01",
+      "text_location": "printed_in_image",
+      "is_product_ad": false,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["다이렉트 보험 가입 시", "신세계 상품권", "30,000원"],
+      "expected_stamp_number": null,
+      "expected_validity": null
+    },
+    {
+      "id": "samsung_01",
+      "text_location": "html_overlay_transparent_png",
+      "is_product_ad": true,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["해지 시 원금손실 가능"],
+      "expected_stamp_number": null,
+      "expected_validity": null,
+      "note": "문구 대부분이 HTML(이미지 밖). 조건 A(이미지 단독)에서는 문구가 거의 나오지 않아야 정상."
+    },
+    {
+      "id": "samsung_02",
+      "text_location": "printed_in_image",
+      "is_product_ad": true,
+      "stamp_in_image": {"phrase": "생명보험협회 심의필", "number": "2026-13457", "validity": "2026.12.03~2027.12.02"},
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["생명보험협회", "2026-13457", "2026.12.03~2027.12.02"],
+      "expected_stamp_number": "2026-13457",
+      "expected_validity": "2026.12.03~2027.12.02"
+    },
+    {
+      "id": "shinhan_01",
+      "text_location": "printed_in_image",
+      "is_product_ad": true,
+      "stamp_in_image": {"phrase": "준법감시인 심의필", "number": "202608-119-10", "validity": "2026.08.20~2027.08.19"},
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["치아보험", "준법감시인 심의필", "202608-119-10"],
+      "expected_stamp_number": "202608-119-10",
+      "expected_validity": "2026.08.20~2027.08.19",
+      "note": "가로(PC)판. 세로판(shinhan_02)과 심의번호 끝자리가 다름(별도 심의)."
+    },
+    {
+      "id": "shinhan_02",
+      "text_location": "printed_in_image",
+      "is_product_ad": true,
+      "stamp_in_image": {"phrase": "준법감시인 심의필", "number": "202608-119-9", "validity": "2026.08.20~2027.08.19"},
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["치아보험", "준법감시인 심의필", "202608-119-9"],
+      "expected_stamp_number": "202608-119-9",
+      "expected_validity": "2026.08.20~2027.08.19",
+      "note": "세로(모바일)판. 가로판(shinhan_01)과 심의번호 끝자리가 다름(별도 심의) — OCR 마지막 자리 인식 시험 표본."
+    },
+    {
+      "id": "shinhan_03",
+      "text_location": "printed_in_image",
+      "is_product_ad": false,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["신한라이프"],
+      "expected_stamp_number": null,
+      "expected_validity": null
+    },
+    {
+      "id": "kyobo_01",
+      "text_location": "printed_in_image",
+      "is_product_ad": true,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["건강보험도 역시 교보로부터"],
+      "expected_stamp_number": null,
+      "expected_validity": null,
+      "note": "브라우저 캡처(DPR=1) 저장본. 바이트는 원본과 다름(재인코딩)."
+    },
+    {
+      "id": "kblife_01",
+      "text_location": "printed_in_image",
+      "is_product_ad": true,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["착한암보험", "경품받기", "30,000원"],
+      "expected_stamp_number": null,
+      "expected_validity": null
+    },
+    {
+      "id": "kblife_02",
+      "text_location": "html_overlay_transparent_png",
+      "is_product_ad": false,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": [],
+      "expected_stamp_number": null,
+      "expected_validity": null,
+      "note": "문구는 HTML, 이미지는 일러스트 레이어. 조건 A에서 빈 판정이 나와야 정상."
+    },
+    {
+      "id": "heungkuk_01",
+      "text_location": "printed_in_image",
+      "is_product_ad": true,
+      "stamp_in_image": {"phrase": "준법감시필", "number": "25-FA1-000015", "validity": "2025.3.19~2026.3.18"},
+      "alt_mismatch": true,
+      "alt_text": "(무) 흥국생명 다재다능1540보험/ 고등학생,대학생,취업준비생,사회초년생,신혼부부 대한민국청년이라면 누구나! / 준법감시필 25-FA1-000015(2025.3.10~2026.3.18)",
+      "alt_mismatch_detail": "alt 심의 기간 시작일 2025.3.10 ↔ 이미지 2025.3.19 (종료일 2026.3.18은 같음)",
+      "expiry_suspected": true,
+      "expiry_note": "심의 유효기간 종료일(2026.3.18)이 수집일(2026-12-16) 기준 경과. 연장/갱신 여부 미확인 — '위반 확정'이 아니라 '만료 의심(확인 필요)'.",
+      "expected_ocr_keyphrases": ["다재다능", "준법감시필", "25-FA1-000015"],
+      "expected_stamp_number": "25-FA1-000015",
+      "expected_validity": "2025.3.19~2026.3.18"
+    },
+    {
+      "id": "heungkuk_02",
+      "text_location": "printed_in_image",
+      "is_product_ad": false,
+      "stamp_in_image": null,
+      "alt_mismatch": true,
+      "alt_text": "고객감사 이벤트 보험계약대출 신규이용시 금리 할인 해드려요 대출가산금리 0.3% ~ 최대 1.5%할인 기간 2025.05.29 ~ 2026.12.31 대상 예정이율 4%이상 확정형 상품 * 자세한 사항은 공지사항을 확인해주세요",
+      "alt_mismatch_detail": "alt 이벤트 기간 2025.05.29~2026.12.31 ↔ 이미지 2024.01.11~2026.12.31",
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["고객감사 이벤트", "대출가산금리", "2024.01.11"],
+      "expected_stamp_number": null,
+      "expected_validity": null,
+      "note": "저장본은 원본 324x543에서 우측 18px 크롭(306x543). 문구는 잘리지 않음."
+    },
+    {
+      "id": "heungkuk_03",
+      "text_location": "printed_in_image",
+      "is_product_ad": false,
+      "stamp_in_image": null,
+      "alt_mismatch": false,
+      "expiry_suspected": false,
+      "expected_ocr_keyphrases": ["실손 보험 간편청구", "실손24"],
+      "expected_stamp_number": null,
+      "expected_validity": null,
+      "note": "저장본은 원본 324x543에서 우측 12px 크롭(312x543)."
+    }
+  ]
+}

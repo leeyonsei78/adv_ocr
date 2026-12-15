@@ -1,0 +1,23 @@
+# adv_ocr 파일럿(2026-12-16) SHA-256 체크섬
+# images/ 아래 12개는 연구용 비공개 보관 원본(adv_ocr_pilot/images/)의 체크섬이며,
+# 이 저장소에는 커밋되지 않는다(저작권·비공개 보관 원칙).
+# manifest.json 은 이 폴더에 커밋된 파일 자체의 체크섬이다.
+#
+# 검증 방법:
+#   cd experiments/pilot_20261216
+#   sha256sum -c SHA256SUMS.txt          # manifest.json 검증 (images 는 원본이 있을 때만)
+#   python3 run_pilot.py                 # 이미지 원본이 있으면 SHA-256 을 전수 대조해 재확인
+
+1d408685788e023c3e66f63814abf6deeea6c21cd09e07ed049eff439baf6e31  images/lina_01.png
+464631d4ba1c5eac9a4ce5b9df1ed80b31d3da14867efb9e9df0b5982f94b644  images/samsung_01.png
+b543d99c5ab68b765b819e42f782612ad7b1662e779bf851f3e2ab7e25810e7f  images/samsung_02.png
+10de4f82cd4df1d2a7a1f03a9a290989685f68e03da12e4d5f531d25410f1f73  images/shinhan_01.png
+e8aa6e54fbe424b4ffec1a12a37044ceb3429802dddb6234447ac5be44d71e4f  images/shinhan_02.png
+e53158e923618277a7d8d09bb5ddee287db9d251b32fb3241fa3743b7eb684e5  images/shinhan_03.jpg
+37c8c7bc50758b58f27bcf0e0cdb72168490542fed389b13eccfd5b8df65dd67  images/kyobo_01.png
+053b3b3135ba1e6868d4c783ae04d95e2f904bf84acdf9b2a2705f90f8e47c75  images/kblife_01.png
+406b0c99e427bd4ddaf584e5986c7c286c0cd42a271809afb4fe8db93e4b014b  images/kblife_02.png
+c8fcb7a434147fa228764a2bfeb6c5c994e864e23cd97db0203d9c84ba7131cc  images/heungkuk_01.png
+1679d853e63be777a02c661cc07cce39c014e1401b52e6a2c1162d2a00dd5b71  images/heungkuk_02.png
+afef2dd3b239bed4414b55207d39bcc0d27a0955117bcebe763bbc050f2da15a  images/heungkuk_03.png
+8c2cf7858ad0f5851ab090d999876b9edfdcf5b63124e3eb6a16419c3ecd35ea  manifest.json

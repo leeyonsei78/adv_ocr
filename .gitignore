@@ -8,3 +8,8 @@ config/history/
 wheels/
 .venv/
 config/run.env
+
+# 파일럿 이미지 원본: 저작권·비공개 보관 원칙 — 절대 커밋 금지 (experiments/pilot_20261216/README.md 참조)
+experiments/pilot_20261216/images/
+experiments/*/images/
+experiments/**/images/
