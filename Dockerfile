@@ -16,10 +16,12 @@
 #               필요하면 아래 주석 줄을 풀고 빌드한다.
 FROM python:3.10-slim
 
-# paddlepaddle/paddleocr/paddlex 조합은 저장소가 검증한 판(3.3.1 / 3.7.x)을 기본값으로 둔다.
-# 이 저장소를 만든 Windows 폐쇄망 환경의 검증 조합은 paddleocr==3.7.0 + paddlex==3.7.2 이다.
+# paddlepaddle/paddleocr/paddlex 조합은 저장소가 검증한 판을 기본값으로 둔다.
+#   paddlepaddle 3.3.1 : cp310 manylinux wheel 있음(확인)
+#   paddleocr 3.7.0 / paddlex 3.7.2 : pure python wheel(버전은 PyPI 색인으로 확인)
+# paddleocr 3.7.2 는 PyPI 에 없다 — 빌드 인자로 바꿀 때 실제 존재하는 판인지 확인할 것.
 ARG PADDLE_VERSION=3.3.1
-ARG PADDLEOCR_VERSION=3.7.2
+ARG PADDLEOCR_VERSION=3.7.0
 ARG PADDLEX_VERSION=3.7.2
 
 ENV PYTHONUNBUFFERED=1 \
