@@ -4,7 +4,8 @@
   "name": "rapidocr_onnxruntime",
   "candidates": {
    "paddle": {
-    "installed": false
+    "installed": false,
+    "reason": "ImportError: libgomp.so.1: cannot open shared object file: No such file or directory"
    },
    "rapidocr_onnxruntime": {
     "installed": true,
@@ -16,7 +17,7 @@
   },
   "rapidocr_rec_model": "/workspace/.cache/adv_ocr_ko/korean_PP-OCRv5_mobile_rec.onnx"
  },
- "rules_version": "4137ac9d3fb1",
+ "rules_version": "b126a60ce67a",
  "today_fixed": "2026-12-16",
  "conditions": {
   "A": "image_only (STAMP-001 포함, alt 미사용)",
@@ -130,6 +131,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "lina_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "BAN-011",
@@ -287,6 +303,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "samsung_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -330,6 +361,46 @@
      "related": [],
      "status": "review",
      "query": "해지환급금 관련 안내"
+    },
+    {
+     "rule_id": "BAN-013",
+     "category": "prohibited",
+     "severity": "low",
+     "title": "환급률·수익률 강조 의심: “150%”",
+     "detail": "환급률·수익률을 수치로 강조 — 중도해지 시 원금손실, 확정수익 아님, 산출 가정(단리·공시이율) 병기 여부를 확인하세요.  | 근거·가정 표기 있음(“해지시”) — 계산 근거가 충분한지 확인  | 문맥: 150%",
+     "page": "samsung_01.png / image",
+     "matched_text": "150%",
+     "image": "main",
+     "bbox": [
+      640,
+      43,
+      684,
+      61
+     ],
+     "basis": "금감원 소비자경보 2024-11호(절판마케팅·높은 환급률만 강조), 보험협회 광고심의규정(저축성 오인)",
+     "related": [],
+     "status": "review",
+     "query": "환급률 수익률 강조 중도해지 손실"
+    },
+    {
+     "rule_id": "BAN-013",
+     "category": "prohibited",
+     "severity": "low",
+     "title": "환급률·수익률 강조 의심: “118%”",
+     "detail": "환급률·수익률을 수치로 강조 — 중도해지 시 원금손실, 확정수익 아님, 산출 가정(단리·공시이율) 병기 여부를 확인하세요.  | 근거·가정 표기 있음(“해지시”) — 계산 근거가 충분한지 확인  | 문맥: 118%",
+     "page": "samsung_01.png / image",
+     "matched_text": "118%",
+     "image": "main",
+     "bbox": [
+      583,
+      79,
+      624,
+      95
+     ],
+     "basis": "금감원 소비자경보 2024-11호(절판마케팅·높은 환급률만 강조), 보험협회 광고심의규정(저축성 오인)",
+     "related": [],
+     "status": "review",
+     "query": "환급률 수익률 강조 중도해지 손실"
     }
    ]
   },
@@ -338,7 +409,7 @@
    "insurer": "삼성생명",
    "file": "/workspace/adv_ocr_pilot/images/samsung_02.png",
    "sha256_match": true,
-   "ocr_text": "1\n(2026.12.03~2027.12.02)",
+   "ocr_text": "17\n(2026.12.03~2027.12.02)",
    "n_blocks": 2,
    "findings": [
     {
@@ -402,6 +473,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "samsung_02.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -445,6 +531,26 @@
      "related": [],
      "status": "review",
      "query": "해지환급금 관련 안내"
+    },
+    {
+     "rule_id": "OCR-002",
+     "category": "ocr_quality",
+     "severity": "low",
+     "title": "숫자 포함 문구의 OCR 신뢰도 낮음",
+     "detail": "숫자 한 글자 오인식이 판정을 바꿀 수 있습니다. 원본 대조 필요  | 인식: 17 (신뢰도 52)",
+     "page": "samsung_02.png / image",
+     "matched_text": "17",
+     "image": "main",
+     "bbox": [
+      569,
+      197,
+      646,
+      257
+     ],
+     "basis": "",
+     "related": [],
+     "status": "review",
+     "query": ""
     }
    ]
   },
@@ -485,6 +591,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "shinhan_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -536,9 +657,9 @@
      "category": "required",
      "severity": "low",
      "title": "심의필 유효기간 미표기",
-     "detail": "심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “심의필 08-119-10”",
+     "detail": "심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “심의필 202608-119-10” 확인된 출처: 이미지(OCR) “202608-119-10”.",
      "page": "shinhan_01.png",
-     "matched_text": "심의필 08-119-10",
+     "matched_text": "심의필 202608-119-10",
      "image": null,
      "bbox": null,
      "basis": "금융소비자보호법 시행령 제19조 제2항(준법감시인 심의), 보험협회 광고심의규정",
@@ -607,19 +728,19 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
-     "rule_id": "STAMP-001",
+     "rule_id": "REQ-007",
      "category": "required",
      "severity": "medium",
-     "title": "심의필 번호 미확인",
-     "detail": "'준법감시인 확인필' 문구는 있으나 번호가 판독되지 않았습니다: “준법감시인심의필”",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“신한라이프”) / 상품명: 미확인(상품 유형명 “치아보험”만 있음) / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
      "page": "shinhan_02.png",
-     "matched_text": "준법감시인심의필",
+     "matched_text": "",
      "image": null,
      "bbox": null,
-     "basis": "금융소비자보호법 시행령 제19조 제2항(준법감시인 심의), 보험협회 광고심의규정",
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
      "related": [],
      "status": "review",
-     "query": "심의필 번호"
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -671,9 +792,9 @@
      "category": "required",
      "severity": "info",
      "title": "필수 문구 확인: 심의필 번호 표기",
-     "detail": "image 에서 확인됨: “심의필”",
+     "detail": "image 에서 확인됨: “준법감시인심의”",
      "page": "shinhan_02.png / image",
-     "matched_text": "심의필",
+     "matched_text": "준법감시인심의",
      "image": "main",
      "bbox": [
       40,
@@ -682,6 +803,21 @@
       570
      ],
      "basis": "(예시) 광고심의 규정 제○조 - 심의필 번호 표기",
+     "related": [],
+     "status": "ok",
+     "query": ""
+    },
+    {
+     "rule_id": "STAMP-001",
+     "category": "required",
+     "severity": "info",
+     "title": "심의필 확인: 문구·번호·유효기간",
+     "detail": "심의필 문구·번호·유효기간이 확인됐습니다: “준법감시인심의필 202608-119-9 (2026-08-20 ~ 2027-08-19)” (기준일 2026-12-16, 출처 이미지(OCR)).",
+     "page": "shinhan_02.png",
+     "matched_text": "준법감시인심의필 202608-119-9",
+     "image": null,
+     "bbox": null,
+     "basis": "금융소비자보호법 시행령 제19조 제2항(준법감시인 심의), 보험협회 광고심의규정",
      "related": [],
      "status": "ok",
      "query": ""
@@ -755,6 +891,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“신한라이프”) / 상품명: 미확인 / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "shinhan_03.jpg",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -872,6 +1023,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "kyobo_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -985,6 +1151,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“KB”) / 상품명: 미확인(상품 유형명 “암보험”만 있음) / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "kblife_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "BAN-011",
@@ -1142,6 +1323,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“KB”) / 상품명: 미확인 / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "kblife_02.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -1246,7 +1442,7 @@
      "category": "required",
      "severity": "medium",
      "title": "심의필 문구 불확실: 번호 형식만 확인",
-     "detail": "번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “25-FA1-000015”",
+     "detail": "번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “25-FA1-000015” 확인된 출처: 이미지(OCR) “25-FA1-000015”.",
      "page": "heungkuk_01.png",
      "matched_text": "25-FA1-000015",
      "image": null,
@@ -1300,6 +1496,21 @@
      "related": [],
      "status": "review",
      "query": "해지환급금 관련 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "low",
+     "title": "모집인(소속·등록번호) 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“흥국”) / 상품명: 확인(“(무)흥국생명다재다능1540보험”) / 모집인 표기: 미확인 — 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "heungkuk_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     }
    ]
   },
@@ -1308,7 +1519,7 @@
    "insurer": "흥국생명",
    "file": "/workspace/adv_ocr_pilot/images/heungkuk_02.png",
    "sha256_match": true,
-   "ocr_text": "고객감사 이벤트\n보험계약대출 신규 이용 시\n야근매위어후 리은\n%\n대출가산금리 0.3%~최대1.5%할인\n기간\n2024.01.11~ 2026.12.31\n예정이율 4% 이상 확정형 상품\n연채위후콩위운근위위의",
+   "ocr_text": "고객감사 이벤트\n보험계약대출 신규 이용 시\n야근매위어후 리은\n%\n대출가산금리 0.3%~최대1.5%할인\n기간\n2024.01.11~ 2026.12.31\n예정이율 4% 이상 확정형 상품\n연채위후콩위운이위위의",
    "n_blocks": 9,
    "findings": [
     {
@@ -1390,6 +1601,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "heungkuk_02.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -1505,6 +1731,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 확인(“언제어디서든실손24로실손보험”) / 모집인 표기: 미확인 — 보험회사명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "heungkuk_03.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -1684,6 +1925,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "lina_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "BAN-011",
      "category": "prohibited",
      "severity": "medium",
@@ -1839,6 +2095,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "samsung_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -1882,6 +2153,46 @@
      "related": [],
      "status": "review",
      "query": "해지환급금 관련 안내"
+    },
+    {
+     "rule_id": "BAN-013",
+     "category": "prohibited",
+     "severity": "low",
+     "title": "환급률·수익률 강조 의심: “150%”",
+     "detail": "환급률·수익률을 수치로 강조 — 중도해지 시 원금손실, 확정수익 아님, 산출 가정(단리·공시이율) 병기 여부를 확인하세요.  | 근거·가정 표기 있음(“해지시”) — 계산 근거가 충분한지 확인  | 문맥: 150%",
+     "page": "samsung_01.png / image",
+     "matched_text": "150%",
+     "image": "main",
+     "bbox": [
+      640,
+      43,
+      684,
+      61
+     ],
+     "basis": "금감원 소비자경보 2024-11호(절판마케팅·높은 환급률만 강조), 보험협회 광고심의규정(저축성 오인)",
+     "related": [],
+     "status": "review",
+     "query": "환급률 수익률 강조 중도해지 손실"
+    },
+    {
+     "rule_id": "BAN-013",
+     "category": "prohibited",
+     "severity": "low",
+     "title": "환급률·수익률 강조 의심: “118%”",
+     "detail": "환급률·수익률을 수치로 강조 — 중도해지 시 원금손실, 확정수익 아님, 산출 가정(단리·공시이율) 병기 여부를 확인하세요.  | 근거·가정 표기 있음(“해지시”) — 계산 근거가 충분한지 확인  | 문맥: 118%",
+     "page": "samsung_01.png / image",
+     "matched_text": "118%",
+     "image": "main",
+     "bbox": [
+      583,
+      79,
+      624,
+      95
+     ],
+     "basis": "금감원 소비자경보 2024-11호(절판마케팅·높은 환급률만 강조), 보험협회 광고심의규정(저축성 오인)",
+     "related": [],
+     "status": "review",
+     "query": "환급률 수익률 강조 중도해지 손실"
     }
    ]
   },
@@ -1890,7 +2201,7 @@
    "insurer": "삼성생명",
    "file": "/workspace/adv_ocr_pilot/images/samsung_02.png",
    "sha256_match": true,
-   "ocr_text": "1\n(2026.12.03~2027.12.02)",
+   "ocr_text": "17\n(2026.12.03~2027.12.02)",
    "n_blocks": 2,
    "findings": [
     {
@@ -1954,6 +2265,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "samsung_02.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -1997,6 +2323,26 @@
      "related": [],
      "status": "review",
      "query": "해지환급금 관련 안내"
+    },
+    {
+     "rule_id": "OCR-002",
+     "category": "ocr_quality",
+     "severity": "low",
+     "title": "숫자 포함 문구의 OCR 신뢰도 낮음",
+     "detail": "숫자 한 글자 오인식이 판정을 바꿀 수 있습니다. 원본 대조 필요  | 인식: 17 (신뢰도 52)",
+     "page": "samsung_02.png / image",
+     "matched_text": "17",
+     "image": "main",
+     "bbox": [
+      569,
+      197,
+      646,
+      257
+     ],
+     "basis": "",
+     "related": [],
+     "status": "review",
+     "query": ""
     }
    ]
   },
@@ -2037,6 +2383,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "shinhan_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -2088,9 +2449,9 @@
      "category": "required",
      "severity": "low",
      "title": "심의필 유효기간 미표기",
-     "detail": "심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “심의필 08-119-10”",
+     "detail": "심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “심의필 202608-119-10” 확인된 출처: 이미지(OCR) “202608-119-10”.",
      "page": "shinhan_01.png",
-     "matched_text": "심의필 08-119-10",
+     "matched_text": "심의필 202608-119-10",
      "image": null,
      "bbox": null,
      "basis": "금융소비자보호법 시행령 제19조 제2항(준법감시인 심의), 보험협회 광고심의규정",
@@ -2159,19 +2520,19 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
-     "rule_id": "STAMP-001",
+     "rule_id": "REQ-007",
      "category": "required",
      "severity": "medium",
-     "title": "심의필 번호 미확인",
-     "detail": "'준법감시인 확인필' 문구는 있으나 번호가 판독되지 않았습니다: “준법감시인심의필”",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“신한라이프”) / 상품명: 미확인(상품 유형명 “치아보험”만 있음) / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
      "page": "shinhan_02.png",
-     "matched_text": "준법감시인심의필",
+     "matched_text": "",
      "image": null,
      "bbox": null,
-     "basis": "금융소비자보호법 시행령 제19조 제2항(준법감시인 심의), 보험협회 광고심의규정",
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
      "related": [],
      "status": "review",
-     "query": "심의필 번호"
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -2223,9 +2584,9 @@
      "category": "required",
      "severity": "info",
      "title": "필수 문구 확인: 심의필 번호 표기",
-     "detail": "image 에서 확인됨: “심의필”",
+     "detail": "image 에서 확인됨: “준법감시인심의”",
      "page": "shinhan_02.png / image",
-     "matched_text": "심의필",
+     "matched_text": "준법감시인심의",
      "image": "main",
      "bbox": [
       40,
@@ -2234,6 +2595,21 @@
       570
      ],
      "basis": "(예시) 광고심의 규정 제○조 - 심의필 번호 표기",
+     "related": [],
+     "status": "ok",
+     "query": ""
+    },
+    {
+     "rule_id": "STAMP-001",
+     "category": "required",
+     "severity": "info",
+     "title": "심의필 확인: 문구·번호·유효기간",
+     "detail": "심의필 문구·번호·유효기간이 확인됐습니다: “준법감시인심의필 202608-119-9 (2026-08-20 ~ 2027-08-19)” (기준일 2026-12-16, 출처 이미지(OCR)).",
+     "page": "shinhan_02.png",
+     "matched_text": "준법감시인심의필 202608-119-9",
+     "image": null,
+     "bbox": null,
+     "basis": "금융소비자보호법 시행령 제19조 제2항(준법감시인 심의), 보험협회 광고심의규정",
      "related": [],
      "status": "ok",
      "query": ""
@@ -2307,6 +2683,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“신한라이프”) / 상품명: 미확인 / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "shinhan_03.jpg",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -2424,6 +2815,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "kyobo_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -2537,6 +2943,21 @@
      "related": [],
      "status": "review",
      "query": "보험금 지급 제한(면책·감액) 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“KB”) / 상품명: 미확인(상품 유형명 “암보험”만 있음) / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "kblife_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "BAN-011",
@@ -2694,6 +3115,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "상품명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“KB”) / 상품명: 미확인 / 모집인 표기: 미확인 — 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "kblife_02.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -2798,7 +3234,7 @@
      "category": "required",
      "severity": "medium",
      "title": "심의필 문구 불확실: 번호 형식만 확인",
-     "detail": "번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “25-FA1-000015”",
+     "detail": "번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “25-FA1-000015” 확인된 출처: 이미지(OCR) “25-FA1-000015”.",
      "page": "heungkuk_01.png",
      "matched_text": "25-FA1-000015",
      "image": null,
@@ -2867,6 +3303,21 @@
      "related": [],
      "status": "review",
      "query": "해지환급금 관련 안내"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "low",
+     "title": "모집인(소속·등록번호) 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 확인(“흥국”) / 상품명: 확인(“(무)흥국생명다재다능1540보험”) / 모집인 표기: 미확인 — 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "heungkuk_01.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     }
    ]
   },
@@ -2875,7 +3326,7 @@
    "insurer": "흥국생명",
    "file": "/workspace/adv_ocr_pilot/images/heungkuk_02.png",
    "sha256_match": true,
-   "ocr_text": "고객감사 이벤트\n보험계약대출 신규 이용 시\n야근매위어후 리은\n%\n대출가산금리 0.3%~최대1.5%할인\n기간\n2024.01.11~ 2026.12.31\n예정이율 4% 이상 확정형 상품\n연채위후콩위운근위위의",
+   "ocr_text": "고객감사 이벤트\n보험계약대출 신규 이용 시\n야근매위어후 리은\n%\n대출가산금리 0.3%~최대1.5%할인\n기간\n2024.01.11~ 2026.12.31\n예정이율 4% 이상 확정형 상품\n연채위후콩위운이위위의",
    "n_blocks": 9,
    "findings": [
     {
@@ -2972,6 +3423,21 @@
      "related": [],
      "status": "review",
      "query": "alt 텍스트 이미지 불일치 심의기간"
+    },
+    {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 미확인 / 모집인 표기: 미확인 — 보험회사명, 상품명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "heungkuk_02.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
     },
     {
      "rule_id": "REQ-002",
@@ -3089,6 +3555,21 @@
      "query": "보험금 지급 제한(면책·감액) 안내"
     },
     {
+     "rule_id": "REQ-007",
+     "category": "required",
+     "severity": "medium",
+     "title": "보험회사명 표기 확인 필요: 보험회사·상품명·모집인 표기",
+     "detail": "보험회사명: 미확인 / 상품명: 확인(“언제어디서든실손24로실손보험”) / 모집인 표기: 미확인 — 보험회사명, 모집인(소속·등록번호) 항목이 확인되지 않았습니다. 소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+     "page": "heungkuk_03.png",
+     "matched_text": "",
+     "image": null,
+     "bbox": null,
+     "basis": "보험업법 제95조(모집인 등록)·제97조(설명의무), 보험협회 광고심의규정(광고 표기 사항)",
+     "related": [],
+     "status": "review",
+     "query": "보험회사명 상품명 모집인 표기"
+    },
+    {
      "rule_id": "REQ-002",
      "category": "required",
      "severity": "low",
@@ -3159,17 +3640,17 @@
  "aggregate": {
   "condition_A_image_only": {
    "n_items": 12,
-   "n_findings": 92,
-   "n_review": 90,
-   "n_ok": 2,
+   "n_findings": 107,
+   "n_review": 104,
+   "n_ok": 3,
    "by_rule": {
     "REQ-001": {
      "review": 10,
      "ok": 2
     },
     "STAMP-001": {
-     "review": 12,
-     "ok": 0
+     "review": 11,
+     "ok": 1
     },
     "BAN-001": {
      "review": 2,
@@ -3184,6 +3665,10 @@
      "ok": 0
     },
     "REQ-006": {
+     "review": 12,
+     "ok": 0
+    },
+    "REQ-007": {
      "review": 12,
      "ok": 0
     },
@@ -3203,25 +3688,29 @@
      "review": 12,
      "ok": 0
     },
+    "BAN-013": {
+     "review": 2,
+     "ok": 0
+    },
     "OCR-002": {
-     "review": 1,
+     "review": 2,
      "ok": 0
     }
    }
   },
   "condition_B_image_plus_metadata": {
    "n_items": 12,
-   "n_findings": 94,
-   "n_review": 92,
-   "n_ok": 2,
+   "n_findings": 109,
+   "n_review": 106,
+   "n_ok": 3,
    "by_rule": {
     "REQ-001": {
      "review": 10,
      "ok": 2
     },
     "STAMP-001": {
-     "review": 12,
-     "ok": 0
+     "review": 11,
+     "ok": 1
     },
     "BAN-001": {
      "review": 2,
@@ -3236,6 +3725,10 @@
      "ok": 0
     },
     "REQ-006": {
+     "review": 12,
+     "ok": 0
+    },
+    "REQ-007": {
      "review": 12,
      "ok": 0
     },
@@ -3255,12 +3748,16 @@
      "review": 12,
      "ok": 0
     },
-    "META-001": {
+    "BAN-013": {
      "review": 2,
      "ok": 0
     },
     "OCR-002": {
-     "review": 1,
+     "review": 2,
+     "ok": 0
+    },
+    "META-001": {
+     "review": 2,
      "ok": 0
     }
    }
@@ -3341,9 +3838,9 @@
      "ground_truth_expiry_suspected": false,
      "stamp_findings": [
       {
-       "title": "심의필 번호 미확인",
-       "severity": "medium",
-       "status": "review"
+       "title": "심의필 확인: 문구·번호·유효기간",
+       "severity": "info",
+       "status": "ok"
       }
      ]
     }

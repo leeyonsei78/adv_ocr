@@ -56,9 +56,11 @@
 | `build_manifest.py` | 이미지 폴더에서 `manifest.json`·`SHA256SUMS.txt` 재생성 (경로 인자) |
 | `ground_truth_labels.json` | 19건 기준(정답) 라벨 — 텍스트 위치, 이미지 인쇄/HTML 심의필, 기대 문구 |
 | `run_nonlife.py` | 실측 스크립트 — 전처리 변형(whole/tiles/arc) × 판정 조건(A/A_full/B) |
-| `pilot_results.json` | 실행 산출물 (항목별 OCR 텍스트·번호 검출·규칙 판정, 조건별 집계, 핵심 지표) |
-| `pilot_summary.md` | 정량 집계 요약 |
-| `run_metadata.json` | 실행 시각(KST), 소요, git HEAD, Python/플랫폼, 엔진·모델, 규칙 판(sha12), 입력 SHA-256 대조, 산출물 SHA-256 |
+| `pilot_results.json` | 실행 산출물 (항목별 OCR 텍스트·번호 검출·규칙 판정, 조건별 집계, 핵심 지표) — **규칙 v2 실행분** |
+| `pilot_summary.md` | 정량 집계 요약 (**규칙 v1 실행분** — `pilot_results_v1.json` 과 짝) |
+| `run_metadata.json` | 실행 시각(KST), 소요, git HEAD, Python/플랫폼, 엔진·모델, 규칙 판(sha12), 입력 SHA-256 대조, 산출물 SHA-256 (**규칙 v2 실행분**) |
+| `pilot_results_v1.json` · `run_metadata_v1.json` | 규칙 v1(`4137ac9d3fb1`) 실행 산출물 — v2 작업 전 상태 그대로 보관 |
+| `v1_vs_v2_comparison.md` | 같은 입력에 규칙 v1/v2 를 적용한 정량 비교(공통 푸터 `거짓 ok` 분리·번호 검출 개선) |
 
 ## 4) 전처리 변형과 판정 조건
 

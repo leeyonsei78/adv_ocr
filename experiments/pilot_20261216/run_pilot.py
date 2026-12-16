@@ -48,10 +48,12 @@ def _engine_info() -> dict:
     # paddle (저장소 기본)
     try:
         import paddleocr  # noqa: F401
+        import paddle     # noqa: F401  — paddleocr 패키지만 있고 paddle 네이티브가 깨진 환경(ImportError)을 설치된 것으로 보지 않는다
         info["candidates"]["paddle"] = {"installed": True, "version": _pkg_version("paddleocr")}
         info["selected"] = "paddle"
-    except Exception:
-        info["candidates"]["paddle"] = {"installed": False}
+    except Exception as e:                     # noqa: BLE001
+        info["candidates"]["paddle"] = {"installed": False,
+                                        "reason": f"{type(e).__name__}: {str(e).splitlines()[0][:120]}"}
     # rapidocr_onnxruntime (이 파일럿 실행 환경에서 사용)
     try:
         import rapidocr_onnxruntime

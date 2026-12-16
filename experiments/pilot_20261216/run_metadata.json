@@ -1,7 +1,7 @@
 {
-  "run_started_at_kst": "2026-12-16T08:49:24+09:00",
-  "run_finished_at_kst": "2026-12-16T08:49:24+09:00",
-  "git_head": "8101161b2134eb68bfa259c6260fb91b387a53fe",
+  "run_started_at_kst": "2026-12-16T12:15:05+09:00",
+  "run_finished_at_kst": "2026-12-16T12:15:05+09:00",
+  "git_head": "33a0ac969b1d1d13908700b8a0cc515d7852d024",
   "git_dirty": true,
   "python_version": "3.12.16",
   "platform": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
@@ -9,7 +9,8 @@
     "name": "rapidocr_onnxruntime",
     "candidates": {
       "paddle": {
-        "installed": false
+        "installed": false,
+        "reason": "ImportError: libgomp.so.1: cannot open shared object file: No such file or directory"
       },
       "rapidocr_onnxruntime": {
         "installed": true,
@@ -21,11 +22,11 @@
     },
     "rapidocr_rec_model": "/workspace/.cache/adv_ocr_ko/korean_PP-OCRv5_mobile_rec.onnx"
   },
-  "rules_version_sha12": "4137ac9d3fb1",
+  "rules_version_sha12": "b126a60ce67a",
   "input_images_sha256_matched": true,
   "input_images_count": 12,
   "output_files": {
-    "pilot_results.json": "b065d3afd571bec8217473a5a12a33d7483eca434d3f449fd49c8c02a650dedb",
+    "pilot_results.json": "a266096ada94847d4a3e3deb8268a27297dfb5c842245d86127c8b61a3dcd372",
     "pilot_summary.md": "ad05e7f99f8b6981cf261886b8168576879be99026a52e398ac4a34fdf0edac6"
   },
   "environment_notes": [

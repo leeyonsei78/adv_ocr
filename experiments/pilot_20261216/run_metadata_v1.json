@@ -1,0 +1,36 @@
+{
+  "run_started_at_kst": "2026-12-16T08:49:24+09:00",
+  "run_finished_at_kst": "2026-12-16T08:49:24+09:00",
+  "git_head": "8101161b2134eb68bfa259c6260fb91b387a53fe",
+  "git_dirty": true,
+  "python_version": "3.12.16",
+  "platform": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+  "engine": {
+    "name": "rapidocr_onnxruntime",
+    "candidates": {
+      "paddle": {
+        "installed": false
+      },
+      "rapidocr_onnxruntime": {
+        "installed": true,
+        "version": "1.4.4"
+      },
+      "tesseract": {
+        "installed": false
+      }
+    },
+    "rapidocr_rec_model": "/workspace/.cache/adv_ocr_ko/korean_PP-OCRv5_mobile_rec.onnx"
+  },
+  "rules_version_sha12": "4137ac9d3fb1",
+  "input_images_sha256_matched": true,
+  "input_images_count": 12,
+  "output_files": {
+    "pilot_results.json": "b065d3afd571bec8217473a5a12a33d7483eca434d3f449fd49c8c02a650dedb",
+    "pilot_summary.md": "ad05e7f99f8b6981cf261886b8168576879be99026a52e398ac4a34fdf0edac6"
+  },
+  "environment_notes": [
+    "이 실행 환경은 Linux(해외 IP)이며 paddlepaddle/paddleocr/pytesseract가 설치되어 있지 않다.",
+    "따라서 저장소 기본 엔진(paddle) 대신 rapidocr_onnxruntime 1.4.4 (PP-OCRv4 det ONNX + PaddlePaddle 공식 korean_PP-OCRv5_mobile_rec ONNX 변환 모델)로 실행했다.",
+    "Windows 폐쇄망 환경(저장소 run.bat 대상)에서는 paddle 엔진이 기본이며, 같은 방식(--images 경로)으로 재실행하면 run_metadata.json 의 engine 항목이 달라진다 — 엔진별 결과는 비교 대상이 아니라 별도 실측으로 기록한다."
+  ]
+}

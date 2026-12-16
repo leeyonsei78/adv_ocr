@@ -79,6 +79,61 @@ def _loc(block: Optional[TextBlock]) -> tuple:
 
 
 # ----------------------------------------------------------------------------
+# 출처 구분 — 같은 문구가 '광고물 자체'에 인쇄된 것인지, 페이지 HTML(공통 푸터)에서 온 것인지
+# ----------------------------------------------------------------------------
+PAGE_TEXT_IMAGES = {"page_html", "page_text", "html"}
+ORIGIN_IMAGE = "이미지(OCR)"
+ORIGIN_PAGE_HTML = "페이지HTML"
+ORIGIN_PPT = "PPT텍스트"
+
+
+def group_origin(g: "TextGroup") -> str:
+    """텍스트 그룹의 출처. OCR 픽셀 / 페이지 HTML(사이트 공통 푸터일 수 있음) / PPT 네이티브 텍스트."""
+    if g.key[0] == "ocr":
+        return ORIGIN_IMAGE
+    if any((b.image or "") in PAGE_TEXT_IMAGES for b in g.blocks):
+        return ORIGIN_PAGE_HTML
+    return ORIGIN_PPT
+
+
+# ----------------------------------------------------------------------------
+# 전화번호 가드 — 010-1234-5678 의 뒷부분(10-1234-5678)이나 02-1234-5678 이
+# 심의필 번호로 오인되는 것을 막는다 (규칙 v2, 2026-12-16 인터넷 18건 실측 근거).
+# ----------------------------------------------------------------------------
+def _compile(pats) -> list:
+    return [re.compile(p) for p in (pats or []) if p]
+
+
+def _mask_phone(s: str) -> str:
+    """보고서에 전화번호를 그대로 남기지 않도록 가린다 (예: 010-****-****)."""
+    groups = re.split(r"[-.\s]", (s or "").strip())
+    if len(groups) >= 3:
+        return groups[0] + "-****-****"
+    return "****"
+
+
+def _phone_like(text: str, start: int, end: int, phone_res: list, pad: int = 6) -> bool:
+    """번호 후보 [start:end] 가 전화번호이거나 더 긴 전화번호 열의 일부인지."""
+    if not phone_res:
+        return False
+    cand = text[start:end]
+    if any(p.fullmatch(cand) for p in phone_res):
+        return True
+    lo, hi = max(0, start - pad), min(len(text), end + pad)
+    ctx = text[lo:hi]
+    rel0, rel1 = start - lo, end - lo
+    for p in phone_res:
+        for m in p.finditer(ctx):
+            if m.start() <= rel0 and rel1 <= m.end() and (m.start() < rel0 or rel1 < m.end()):
+                return True
+    return False
+
+
+def _phone_res(rules: dict) -> list:
+    return _compile((rules.get("review_stamp") or {}).get("phone_patterns"))
+
+
+# ----------------------------------------------------------------------------
 # 1) 필수 문구 (파일 단위)
 # ----------------------------------------------------------------------------
 def _fuzzy_find(text: str, keyword: str, thr: float = 0.72) -> Optional[str]:
@@ -122,13 +177,17 @@ def check_required(pages: list, rules: dict, active_types: set, types_known: boo
 
         pats = [re.compile(p) for p in (rule.get("any_of") or [])]
         all_pats = [re.compile(p) for p in (rule.get("all_of") or [])]
+        # 예외: 부분일치 오탐을 막는다 (예: REQ-003 의 '약관' 이 '약관대출' 의 일부일 뿐인 경우)
+        exc = [re.compile(e) for e in (rule.get("exceptions") or [])]
 
         found = None  # (page, group, match)
         for p, g in all_groups:
             if pats:
                 for pat in pats:
-                    m = pat.search(g.text)
-                    if m:
+                    for m in pat.finditer(g.text):
+                        window = g.text[max(0, m.start() - 8): m.end() + 12]
+                        if any(e.search(window) for e in exc):
+                            continue
                         found = (p, g, m)
                         break
             if found:
@@ -159,10 +218,15 @@ def check_required(pages: list, rules: dict, active_types: set, types_known: boo
         # 못 찾았을 때: 유사 문구(OCR 오인식 가능성) 탐색
         fuzzy_hit = None
         # 약한 패턴: 문구는 판독 못 했지만 번호 형식(예: 25-000522-2028-3)의 글자열이 있는 경우
+        # 전화번호(010-…, 02-…, 1588-…)는 번호 형식 근거에서 제외한다 (규칙 v2).
+        phone_res = _phone_res(rules)
         for wp in rule.get("weak_any_of", []) or []:
-            wm = re.search(wp, whole)
-            if wm:
+            for wm in re.finditer(wp, whole):
+                if _phone_like(whole, wm.start(), wm.end(), phone_res):
+                    continue
                 fuzzy_hit = ("번호 형식", wm.group(0))
+                break
+            if fuzzy_hit:
                 break
         for kw in ([] if fuzzy_hit else (rule.get("fuzzy", []) or [])):
             hit = _fuzzy_find(whole, squash(kw))
@@ -258,66 +322,182 @@ def _snippet_short(text: str, limit: int = 80) -> str:
     return t if len(t) <= limit else t[:limit] + "…"
 
 
+def _stamp_hits(pages: list, cfg: dict) -> tuple:
+    """페이지 전체에서 심의필 '문구·번호·유효기간' 후보를 모두 찾아 출처와 함께 돌려준다.
+
+    v1 은 `whole` 문자열에서 패턴별 첫 매치만 채택했기 때문에
+      (a) 첫 번째로 걸린 번호가 전화번호여도 그대로 심의번호로 썼고,
+      (b) 한 페이지에 심의필이 둘 이상(이미지 인쇄 + 사이트 공통 푸터)이면 구분하지 못했다.
+    v2 는 모든 매치를 출처(이미지 픽셀 / 페이지 HTML / PPT 텍스트)와 함께 모으고,
+    전화번호 형태는 번호 후보에서 제외해 따로 기록한다.
+    """
+    phrase_res = _compile(cfg.get("phrase_patterns"))
+    number_res = _compile(cfg.get("number_patterns"))
+    validity_res = _compile(cfg.get("validity_patterns"))
+    phone_res = _compile(cfg.get("phone_patterns"))
+    # 문맥이 필요한 번호 형식 — 오인 위험이 큰 형식(예: 2026.12.3179)은 바로 앞에 심의필 문구가 있어야 인정한다.
+    # (날짜+시간이 '입력 2026.12.0209:38' 처럼 붙어 버린 글자열과 구분하기 위함)
+    ctx_specs = [(re.compile(s["pattern"]), _compile(s.get("require_preceding_any_of")),
+                  int(s.get("max_gap", 6)))
+                 for s in (cfg.get("contextual_number_patterns") or [])]
+    num_specs = [(rx, None, 0) for rx in number_res] + ctx_specs
+    hits, phones = [], []
+    for p in pages:
+        for g in page_groups(p):
+            origin = group_origin(g)
+            for pat in phone_res:                      # 번호 후보와 무관하게 전화번호 자체를 기록(제외 근거)
+                for m in pat.finditer(g.text):
+                    if not any(squash(t) == squash(m.group(0)) for t, _, _ in phones):
+                        phones.append((m.group(0), origin, p.page_id))
+            specs = (("phrase", [(rx, None, 0) for rx in phrase_res]),
+                     ("number", num_specs),
+                     ("validity", [(rx, None, 0) for rx in validity_res]))
+            for kind, pats in specs:
+                for pat, ctx_res, gap in pats:
+                    for m in pat.finditer(g.text):
+                        txt = m.group(0)
+                        if kind == "number" and _phone_like(g.text, m.start(), m.end(), phone_res):
+                            phones.append((txt, origin, p.page_id))
+                            continue
+                        if ctx_res and not any(rx.search(g.text[max(0, m.start() - gap): m.start()])
+                                               for rx in ctx_res):
+                            continue
+                        key = (kind, squash(txt), origin)
+                        if any((h["kind"], squash(h["text"]), h["origin"]) == key for h in hits):
+                            continue
+                        hits.append({"kind": kind, "text": txt, "origin": origin,
+                                     "group": g, "pos": m.start(), "page": p.page_id,
+                                     "match": m})
+    return hits, phones
+
+
+def _by_origin(items: list) -> str:
+    """출처별로 묶어 '이미지(OCR): A, B / 페이지HTML: C' 형태로 만든다."""
+    seen, parts = [], []
+    for h in items:
+        k = (h["origin"], squash(h["text"]))
+        if k in seen:
+            continue
+        seen.append(k)
+        parts.append(f"{h['origin']} “{h['text']}”")
+    return " / ".join(parts)
+
+
 def check_review_stamp(pages: list, rules: dict, today=None) -> list:
     """광고물에서 '준법감시인 확인필' 문구·번호·유효기간을 읽어 미심의 의심을 표시한다.
 
-    - 문구+번호+유효기간(기준일 이내) → ok
+    판정 (v2)
+    - 문구+번호+유효기간(기준일 이내), 광고물 자체(이미지/PPT) 표기 → ok
     - 유효기간 종료·시작 전 → review(중/낮음)
     - 문구·번호 중 한쪽만 → review(불확실)
+    - 번호·문구가 페이지 HTML 에만 있음 → review(낮음, '출처 확인 필요' — 사이트 공통 푸터일 수 있음)
+    - 같은 광고에 심의필이 둘 이상(출처가 다르거나 번호가 다름) → review('복수 표기' — 어느 것이 이 광고의 심의인지 확인)
     - 둘 다 없음 → review(high, '미심의 의심')
+    전화번호(010-…, 02-…, 1588-…)는 번호 후보에서 제외하고, 제외 사실을 상세에 남긴다.
     """
     cfg = rules.get("review_stamp") or {}
     if not cfg or cfg.get("enabled", True) is False:
         return []
     findings = []
     file_name = pages[0].file if pages else ""
-    all_groups = [(p, g) for p in pages for g in page_groups(p)]
-    whole = "".join(g.text for _, g in all_groups)
     basis = cfg.get("basis", "")
+    hits, phones = _stamp_hits(pages, cfg)
+    phrases = [h for h in hits if h["kind"] == "phrase"]
+    numbers = [h for h in hits if h["kind"] == "number"]
+    validities = [h for h in hits if h["kind"] == "validity"]
 
-    def _first(patterns):
-        for pat in patterns or []:
-            m = re.search(pat, whole)
-            if m:
-                return m
-        return None
+    phone_note = ""
+    if phones:
+        uniq = sorted({(_mask_phone(t), _mask_phone(t)) for t, _, _ in phones})
+        shown = ", ".join(u[0] for u in uniq)
+        phone_note = (f" 전화번호로 보이는 번호 {len(uniq)}건({shown})은 심의필 번호에서 제외했습니다.")
 
-    pm = _first(cfg.get("phrase_patterns"))
-    nm = _first(cfg.get("number_patterns"))
-    vm = _first(cfg.get("validity_patterns"))
+    def _src_note(items) -> str:
+        return f" 확인된 출처: {_by_origin(items)}." if items else ""
 
-    if not pm and not nm:
+    # 1) 문구도 번호도 없음 → 미심의 의심
+    if not phrases and not numbers:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="high", status="review",
             title="미심의 의심: 심의필 문구·번호 없음",
             detail="광고물 어디에서도 '준법감시인 확인필' 문구나 심의필 번호를 찾지 못했습니다. "
-                   "(작은 글씨·별도 페이지는 원본에서 육안 확인; 확정은 심사자·협회 확인 몫)",
+                   "(작은 글씨·별도 페이지는 원본에서 육안 확인; 확정은 심사자·협회 확인 몫)" + phone_note,
             page=file_name, matched_text="", basis=basis, query="준법감시인 심의"))
         return findings
 
-    if pm and not nm:
+    # 2) 문구만 있음
+    if phrases and not numbers:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="medium", status="review",
             title="심의필 번호 미확인",
-            detail=f"'준법감시인 확인필' 문구는 있으나 번호가 판독되지 않았습니다: “{pm.group(0)}”",
-            page=file_name, matched_text=pm.group(0), basis=basis, query="심의필 번호"))
+            detail=f"'준법감시인 확인필' 문구는 있으나 번호가 판독되지 않았습니다: “{phrases[0]['text']}”"
+                   f"{phone_note}",
+            page=file_name, matched_text=phrases[0]["text"], basis=basis, query="심의필 번호"))
         return findings
 
-    if nm and not pm:
+    # 3) 번호만 있음
+    if numbers and not phrases:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="medium", status="review",
             title="심의필 문구 불확실: 번호 형식만 확인",
-            detail=f"번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “{nm.group(0)}”",
-            page=file_name, matched_text=nm.group(0), basis=basis, query="심의필 번호"))
+            detail=f"번호 형식은 있으나 '준법감시인 확인필' 문구가 판독되지 않았습니다: “{numbers[0]['text']}”"
+                   f"{_src_note(numbers)}{phone_note}",
+            page=file_name, matched_text=numbers[0]["text"], basis=basis, query="심의필 번호"))
         return findings
 
-    # 문구 + 번호 모두 있음
+    # 4) 문구 + 번호 — 출처를 구분해 채택한다. 광고물 자체(이미지·PPT) 표기를 우선한다.
+    by_num, order = {}, []
+    for h in numbers:
+        k = squash(h["text"])
+        if k not in by_num:
+            by_num[k] = h
+            order.append(k)
+    image_first = [h for h in numbers if h["origin"] != ORIGIN_PAGE_HTML]
+    chosen = (image_first or numbers)[0]
+    src_detail = _by_origin(numbers)
+    # 같은 번호가 여러 출처에서 읽힌 경우는 모순이 아니라 서로 맞는 것이다. 번호가 다를 때만 '복수'.
+    multi = len(order) > 1
+    own_evidence = [h for h in numbers if h["origin"] != ORIGIN_PAGE_HTML]
+
+    vm = validities[0]["match"] if validities else None
+    stamp_txt = f"{phrases[0]['text']} {chosen['text']}"
+
+    # 4-1) 심의필 번호가 둘 이상 — 어느 것이 이 광고의 심의인지 자동으로 단정하지 않는다
+    if multi:
+        detail = (f"한 광고에서 심의필 번호 {len(order)}건이 서로 다른 출처에서 확인됐습니다 — {src_detail}. "
+                  "이미지에 인쇄된 번호와 페이지 공통 영역(푸터)의 번호가 다르면, 어느 번호가 이 광고물의 "
+                  "심의인지 원본에서 확인해야 합니다(공통 푸터 번호를 근거로 '심의 완료'로 단정하지 않음).")
+        if vm is not None:
+            detail += f" 함께 읽힌 유효기간 표기: “{vm.group(0)}”."
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="medium", status="review",
+            title="심의필 복수 표기: 출처 구분 필요",
+            detail=detail + phone_note,
+            page=file_name, matched_text=stamp_txt, basis=basis, query="심의필 번호 출처"))
+        return findings
+
+    # 4-2) 번호·문구가 페이지 HTML 에만 있음 — 사이트 공통 푸터에 의한 '거짓 ok' 위험 분리
+    if not own_evidence:
+        detail = (f"심의필 문구·번호가 페이지 HTML 텍스트에서만 확인됐습니다: {src_detail}. "
+                  "사이트 공통 푸터의 심의필일 수 있어 이 광고물 자체의 심의 표기인지 확인이 필요합니다"
+                  "(이미지 픽셀·원본 파일에서 확인). ")
+        if vm is not None:
+            detail += f"유효기간 표기: “{vm.group(0)}”."
+        findings.append(Finding(
+            rule_id="STAMP-001", category="required", severity="low", status="review",
+            title="심의필 출처 확인 필요: 페이지 HTML(공통 푸터 가능성)",
+            detail=detail + phone_note,
+            page=file_name, matched_text=stamp_txt, basis=basis, query="심의필 출처 확인"))
+        return findings
+
+    # 4-3) 광고물 자체 표기 — 유효기간 판정
     if not vm:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="low", status="review",
             title="심의필 유효기간 미표기",
-            detail=f"심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “{pm.group(0)} {nm.group(0)}”",
-            page=file_name, matched_text=f"{pm.group(0)} {nm.group(0)}", basis=basis))
+            detail=f"심의필 문구·번호는 있으나 유효기간 표기를 찾지 못했습니다: “{stamp_txt}”"
+                   f"{_src_note(numbers)}{phone_note}",
+            page=file_name, matched_text=stamp_txt, basis=basis))
         return findings
 
     today = today or dt.date.today()
@@ -331,7 +511,7 @@ def check_review_stamp(pages: list, rules: dict, today=None) -> list:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="low", status="review",
             title="심의필 유효기간 형식 확인 필요",
-            detail=f"유효기간 표기가 있으나 날짜로 읽지 못했습니다: “{vm.group(0)}”",
+            detail=f"유효기간 표기가 있으나 날짜로 읽지 못했습니다: “{vm.group(0)}”{phone_note}",
             page=file_name, matched_text=vm.group(0), basis=basis))
         return findings
 
@@ -339,20 +519,22 @@ def check_review_stamp(pages: list, rules: dict, today=None) -> list:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="medium", status="review",
             title="심의 유효기간 만료 의심",
-            detail=f"심의필 유효기간이 {b} 에 종료되었습니다 (기준일 {today}). 새 심의를 받았는지 확인하세요.",
+            detail=f"심의필 유효기간이 {b} 에 종료되었습니다 (기준일 {today}). 새 심의를 받았는지 확인하세요."
+                   f"{_src_note(numbers)}{phone_note}",
             page=file_name, matched_text=vm.group(0), basis=basis))
     elif a > today:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="low", status="review",
             title="심의 유효기간 시작 전",
-            detail=f"유효기간 시작일({a})이 기준일({today}) 이후입니다.",
+            detail=f"유효기간 시작일({a})이 기준일({today}) 이후입니다.{_src_note(numbers)}{phone_note}",
             page=file_name, matched_text=vm.group(0), basis=basis))
     else:
         findings.append(Finding(
             rule_id="STAMP-001", category="required", severity="info", status="ok",
             title="심의필 확인: 문구·번호·유효기간",
-            detail=f"심의필 문구·번호·유효기간이 확인됐습니다: “{pm.group(0)} {nm.group(0)} ({a} ~ {b})” (기준일 {today}).",
-            page=file_name, matched_text=f"{pm.group(0)} {nm.group(0)}", basis=basis))
+            detail=f"심의필 문구·번호·유효기간이 확인됐습니다: “{phrases[0]['text']} {chosen['text']} ({a} ~ {b})” "
+                   f"(기준일 {today}, 출처 {chosen['origin']}).{phone_note}",
+            page=file_name, matched_text=stamp_txt, basis=basis))
     return findings
 
 
@@ -399,6 +581,184 @@ def check_prohibited(page: AdPage, groups: list, rules: dict) -> list:
                     page=page.page_id, matched_text=m.group(0), image=img, bbox=bb,
                     basis=rule.get("basis", ""), query=f"{m.group(0)} {rule.get('note', '')}"))
     return _dedupe(findings)
+
+
+def check_conditional(pages: list, rules: dict, active_types: set, types_known: bool) -> list:
+    """구조가 확인되면 반드시 함께 고지해야 하는 항목(조건부 필수 고지)을 본다.
+
+    근거 표본: 인터넷 18건 실측의 약관대출 활용 플랜(u01) — "7년 직접 납입 + 3년 약관대출 활용"
+    구조인데 이율 변동·연체 시 실효·원금손실 고지가 어디에도 없다.
+    v1 에는 이런 '구조 → 고지 의무' 룰 자체가 없어 미탐이었다.
+    """
+    findings = []
+    conditional = rules.get("conditional_checks") or []
+    if not conditional:
+        return findings
+    all_groups = [(p, g) for p in pages for g in page_groups(p)]
+    whole = "".join(g.text for _, g in all_groups)
+    file_name = pages[0].file if pages else ""
+
+    for rule in conditional:
+        if rule.get("enabled", True) is False:
+            continue
+        applies = set(rule.get("applies_to") or [])
+        if applies and types_known and not (applies & active_types):
+            continue
+        trig = None
+        for pat in _compile(rule.get("trigger_any_of")):
+            m = pat.search(whole)
+            if m:
+                trig = m
+                break
+        if not trig:
+            continue
+        # 함께 있어야 하는 문맥(선택) — 대출 자체를 광고하는 글과 '납입 재원으로 대출' 구조를 구분한다
+        also = _compile(rule.get("trigger_also_any_of"))
+        if also and not any(rx.search(whole) for rx in also):
+            continue
+
+        missing, present = [], []
+        for item in rule.get("required") or []:
+            hit = None
+            for pat in _compile(item.get("any_of")):
+                m = pat.search(whole)
+                if m:
+                    hit = m
+                    break
+            if hit is not None:
+                present.append((item, hit))
+            else:
+                missing.append(item)
+
+        if not missing:
+            findings.append(Finding(
+                rule_id=rule["id"], category="required", severity="info", status="ok",
+                title=f"{rule.get('name', rule['id'])}: 고지 확인",
+                detail="구조(“" + trig.group(0) + "”)에 필요한 고지가 모두 있습니다: "
+                       + ", ".join(f"{i['name']}(“{m.group(0)}”)" for i, m in present),
+                page=file_name, basis=rule.get("basis", "")))
+            continue
+
+        for item in missing:
+            findings.append(Finding(
+                rule_id=rule["id"], category="required",
+                severity=item.get("severity", rule.get("severity", "medium")), status="review",
+                title=f"{rule.get('name', rule['id'])} 누락 의심: {item['name']}",
+                detail=f"문구 “{re.sub(chr(92) + 's+', ' ', trig.group(0))[:40]}” 로 해당 구조가 확인되는데, {item['name']} 고지를 찾지 못했습니다. "
+                       f"{item.get('note', '')}"
+                       + (" (확인된 다른 고지: " + ", ".join(i['name'] for i, _ in present) + ")" if present else "")
+                       + " — 원본에서 육안 확인하세요.",
+                page=file_name, matched_text=trig.group(0), basis=rule.get("basis", ""),
+                query=item["name"]))
+    return findings
+
+
+def check_return_claims(pages: list, rules: dict) -> list:
+    """환급률·수익률을 수치로 강조하는 표현(BAN-013)을 잡는다.
+
+    근거: 금감원 소비자경보 2024-11호 — 무·저해지 상품의 '높은 환급률만 강조'.
+    v1 의 BAN-003 은 원금보장·확정수익·확정금리만 봐서, "10년에 120.2%",
+    "수익률 16.8%" 같은 표기를 하나도 잡지 못했다(인터넷 18건 미탐).
+
+    판정
+      - 환급률·수익률·이자율 낱말 옆의 백분율 → 지적
+      - 낱말 없이 100%를 넘는 백분율(예: 120.2%) → 지적 (이자율로 보기 어려운 값)
+      - 같은 화면에 산출 가정·중도해지 손실 등 근거 표기가 있으면 중요도만 낮춘다
+    """
+    cfg = rules.get("return_rate_claim") or {}
+    if not cfg or cfg.get("enabled", True) is False:
+        return []
+    rule_id = cfg.get("rule_id", "BAN-013")
+    words = _compile(cfg.get("rate_words"))
+    above = float(cfg.get("above_pct", 100))
+    max_pct = float(cfg.get("plausible_max_pct", 300))
+    dg = _compile([cfg["downgrade_if"]]) if cfg.get("downgrade_if") else []
+    findings = []
+    for p in pages:
+        groups = page_groups(p)
+        page_text = "".join(g.text for g in groups)
+        dg_hit = next((m for rx in dg for m in [rx.search(page_text)] if m), None)
+        for g in groups:
+            for m in _PCT_RE.finditer(g.text):
+                val = float(m.group(1))
+                if val > max_pct:          # OCR 이 표의 숫자를 붙여 읽은 값(예: 60544.0%)은 주장으로 보지 않는다
+                    continue
+                before = g.text[max(0, m.start() - 16): m.start()]
+                kw = next((wm for rx in words for wm in [rx.search(before)] if wm), None)
+                if kw is None and val <= above:
+                    continue
+                blk = g.block_at(m.start())
+                img, bb = _loc(blk)
+                sev, extra = cfg.get("severity", "high"), ""
+                if dg_hit is not None:
+                    sev = "low"
+                    extra = f"  | 근거·가정 표기 있음(“{dg_hit.group(0)}”) — 계산 근거가 충분한지 확인"
+                findings.append(Finding(
+                    rule_id=rule_id, category="prohibited", severity=sev,
+                    title=f"환급률·수익률 강조 의심: “{m.group(0)}”",
+                    detail=(f"{cfg.get('note', '')}" + extra
+                             + f"  | 문맥: {_snippet(blk)}"),
+                    page=p.page_id, matched_text=m.group(0), image=img, bbox=bb,
+                    basis=cfg.get("basis", ""), query="환급률 수익률 강조 중도해지 손실"))
+    return _dedupe(findings)
+
+
+def check_identity(pages: list, rules: dict) -> list:
+    """보험회사명·상품명·모집인 표기(REQ-007)를 본다.
+
+    근거 표본: 인터넷 18건 중 16건이 보험사·상품명·모집인 표기가 없거나 화면 밖(프로필)에만 있었다.
+    v1 에는 이 항목 자체가 없어 '상품을 특정할 수 없는 광고'를 표시하지 못했다.
+    """
+    cfg = rules.get("identity_check") or {}
+    if not cfg or cfg.get("enabled", True) is False:
+        return []
+    rule_id = cfg.get("rule_id", "REQ-007")
+    all_groups = [(p, g) for p in pages for g in page_groups(p)]
+    whole = "".join(g.text for _, g in all_groups)
+    file_name = pages[0].file if pages else ""
+    basis = cfg.get("basis", "")
+
+    def first(pats):
+        for rx in _compile(pats):
+            m = rx.search(whole)
+            if m:
+                return m
+        return None
+
+    insurer = first(cfg.get("insurer_patterns"))
+    product = first(cfg.get("product_patterns"))
+    generic = first(cfg.get("generic_type_patterns"))
+    agent = first(cfg.get("agent_patterns"))
+
+    parts, missing = [], []
+    parts.append(f"보험회사명: {'확인(“' + insurer.group(0) + '”)' if insurer else '미확인'}")
+    if not insurer:
+        missing.append("보험회사명")
+    if product:
+        parts.append(f"상품명: 확인(“{product.group(0)}”)")
+    elif generic:
+        parts.append(f"상품명: 미확인(상품 유형명 “{generic.group(0)}”만 있음)")
+        missing.append("상품명")
+    else:
+        parts.append("상품명: 미확인")
+        missing.append("상품명")
+    parts.append(f"모집인 표기: {'확인' if agent else '미확인'}")
+    if not agent:
+        missing.append("모집인(소속·등록번호)")
+
+    if not missing:
+        return [Finding(
+            rule_id=rule_id, category="required", severity="info", status="ok",
+            title=f"{cfg.get('name', '보험사·상품명·모집인 표기')}: 확인",
+            detail=" / ".join(parts), page=file_name, basis=basis)]
+
+    heavy = ("보험회사명" in missing) or ("상품명" in missing)
+    return [Finding(
+        rule_id=rule_id, category="required", severity=cfg.get("severity", "medium") if heavy else "low",
+        status="review", title=f"{missing[0]} 표기 확인 필요: " + cfg.get("name", "보험사·상품명·모집인 표기"),
+        detail=" / ".join(parts) + f" — {', '.join(missing)} 항목이 확인되지 않았습니다. "
+               "소비자가 어느 회사·상품의 광고인지 알 수 있어야 합니다(원본 화면·프로필 확인).",
+        page=file_name, basis=basis, query="보험회사명 상품명 모집인 표기")]
 
 
 def _dedupe(findings: list) -> list:
@@ -787,6 +1147,9 @@ def check_file(pages: list, rules: dict, master: dict, ref_index=None,
     findings, skipped = check_required(pages, rules, types, types_known)
     findings += check_review_stamp(pages, rules, today)
     findings += check_alt_mismatch(pages, rules, alt_metadata)
+    findings += check_conditional(pages, rules, types, types_known)
+    findings += check_return_claims(pages, rules)
+    findings += check_identity(pages, rules)
     for page in pages:
         groups = page_groups(page)
         findings += check_prohibited(page, groups, rules)

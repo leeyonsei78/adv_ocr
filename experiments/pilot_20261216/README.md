@@ -67,8 +67,10 @@
 | `ground_truth_labels.json` | 12건 검증 기준 라벨 (텍스트 인쇄 유형, 심의문구·번호·유효기간, alt 불일치, 만료 의심) |
 | `run_pilot.py` | 12장을 `adreview` OCR + 규칙 검사로 실제 실행하는 스크립트 (조건 A/B 분리) |
 | `pilot_results.json` | 실행 산출물 (조건 A/B 항목별 판정 원본) |
-| `pilot_summary.md` | 정량 집계 요약 |
-| `run_metadata.json` | 실행 시각(KST), git HEAD, Python 버전, OCR 패키지/바이너리 버전, 입력 SHA-256 매칭, 산출물 SHA-256 |
+| `pilot_summary.md` | 정량 집계 요약 (**규칙 v1 실행분** — `pilot_results_v1.json` 과 짝) |
+| `run_metadata.json` | 실행 시각(KST), git HEAD, Python 버전, OCR 패키지/바이너리 버전, 입력 SHA-256 매칭, 산출물 SHA-256 (**규칙 v2 실행분**) |
+| `pilot_results_v1.json` · `run_metadata_v1.json` | 규칙 v1(`4137ac9d3fb1`) 실행 산출물 — v2 작업 전 상태 그대로 보관 |
+| `v1_vs_v2_comparison.md` | 같은 입력에 규칙 v1/v2 를 적용한 정량 비교(판정 변화·신설 룰·재현성 주의점) |
 
 ## 5) 재현 방법
 

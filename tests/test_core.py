@@ -231,6 +231,114 @@ def test_alt_mismatch_disabled_by_rule_config():
     assert e.status == "review" and "만료" in e.title
 
 
+# ---------------- 규칙 v2 (2026-12-16): 전화번호 오인·다중 형식·출처 구분 ----------------
+def test_phone_number_is_not_stamp_number():
+    # 휴대전화: 문구만 있으면 '번호 미확인'(medium) — 전화번호를 근거로 'ok'가 되면 안 된다
+    res = check_file([page("준법감시인 확인필", "문의 010-1234-5678")], RULES, {})
+    f = [x for x in res.findings if x.rule_id == "STAMP-001"][0]
+    assert f.status == "review" and "번호 미확인" in f.title
+    assert "010-****-****" in f.detail          # 제외 사실은 남기되 번호는 가린다
+    # 문구 없이 전화번호만 있으면 '미심의 의심(high)' — v1 에서는 '번호 형식만 확인'으로 낮아졌다
+    res2 = check_file([page("상담 02-1234-5678", "대표번호 1588-1234")], RULES, {})
+    f2 = [x for x in res2.findings if x.rule_id == "STAMP-001"][0]
+    assert f2.severity == "high" and "미심의" in f2.title
+    # REQ-001(필수 문구)도 전화번호를 번호 형식 근거로 쓰지 않는다
+    r1 = [x for x in res2.findings if x.rule_id == "REQ-001"][0]
+    assert r1.severity == "high" and "불확실" not in r1.title
+
+
+def test_stamp_new_number_formats():
+    from datetime import date
+    for txt in ("제2026-09-6550호", "제2026-17587호", "Digital-2026-051", "2026.12.3179",
+                "202608-119-10", "25-000522-2028-3"):
+        res = check_file([page(f"준법감시인 확인필 {txt} (2026.09.15~2027.09.14)")], RULES, {},
+                         today=date(2026, 12, 16))
+        f = [x for x in res.findings if x.rule_id == "STAMP-001"][0]
+        assert f.status == "ok", (txt, f.title)
+
+
+def test_year_range_is_not_stamp_number():
+    res = check_file([page("준법감시인 확인필 (2025-2026)")], RULES, {})
+    f = [x for x in res.findings if x.rule_id == "STAMP-001"][0]
+    assert "번호 미확인" in f.title
+
+
+def test_stamp_source_separation_footer_and_multiple():
+    from datetime import date
+    footer = TextBlock(text="준법감시인 확인필 제2026-M00408호 (2026.01.01~2026.12.31)",
+                       source="native", image="page_html")
+    # 페이지 HTML 에만 있으면 'ok'가 아니라 '출처 확인 필요'(review/low) — 공통 푸터 거짓 ok 위험 분리
+    p = AdPage(file="lina_nl_04.png", label="image", blocks=[
+        TextBlock(text="라이나 치아보험", source="ocr", image="main"), footer])
+    f = [x for x in check_file([p], RULES, {}, today=date(2026, 12, 16)).findings
+         if x.rule_id == "STAMP-001"][0]
+    assert f.status == "review" and "출처 확인" in f.title and f.severity == "low"
+    # 이미지 인쇄 번호가 따로 있으면 '복수 표기'로 표시하고 출처를 함께 보여준다
+    p2 = AdPage(file="lina_nl_06.png", label="image", blocks=[
+        TextBlock(text="준법감시인 확인필 제2026-M01674호 (2026.01.01~2026.12.31)",
+                  source="ocr", image="main"), footer])
+    f2 = [x for x in check_file([p2], RULES, {}, today=date(2026, 12, 16)).findings
+          if x.rule_id == "STAMP-001"][0]
+    assert "복수" in f2.title and "이미지(OCR)" in f2.detail and "페이지HTML" in f2.detail
+
+
+def test_same_stamp_number_in_image_and_html_is_not_multiple():
+    # 같은 번호가 이미지와 페이지 HTML 에서 함께 읽히면 모순이 아니다(복수 표기로 보지 않는다)
+    from datetime import date
+    line = "준법감시인 확인필 제2026-17587호 (2026.01.01~2026.12.31)"
+    p = AdPage(file="db_02.png", label="image", blocks=[
+        TextBlock(text=line, source="ocr", image="main"),
+        TextBlock(text=line, source="native", image="page_html")])
+    f = [x for x in check_file([p], RULES, {}, today=date(2026, 12, 16)).findings
+         if x.rule_id == "STAMP-001"][0]
+    assert f.status == "ok" and "복수" not in f.title and "출처" in f.detail
+
+
+def test_date_like_number_needs_stamp_context():
+    # 기사 입력시각('2026.12.0209:38')·인용 날짜('2024.06.124')는 심의번호가 아니다 (문맥 필요 형식)
+    from datetime import date
+    res = check_file([page("입력 2026.12.0209:38", "2024.06.124. 보험료보다")], RULES, {})
+    assert "미심의" in [x for x in res.findings if x.rule_id == "STAMP-001"][0].title
+    ok = check_file([page("심의필 2026.12.3179 (2026.12.07~2027.12.06)")], RULES, {}, today=date(2026, 12, 16))
+    assert [x for x in ok.findings if x.rule_id == "STAMP-001"][0].status == "ok"
+
+
+def test_required_req003_loan_word_exception():
+    # '약관대출' 의 '약관' 만으로 상품설명서 안내가 통과되면 안 된다
+    res = check_file([page("7년 직접 납입 + 3년 약관대출 활용 플랜")], RULES, {})
+    f = [x for x in res.findings if x.rule_id == "REQ-003"][0]
+    assert f.status == "review"
+    res2 = check_file([page("약관 및 상품설명서를 확인하세요")], RULES, {})
+    assert [x for x in res2.findings if x.rule_id == "REQ-003"][0].status == "ok"
+
+
+def test_ban006_jeolpan_and_ban013_return_rate():
+    res = check_file([page("절판되기 전에 한 구좌", "5년만 내고 10년에 120.2%", "수익률 16.8%")], RULES, {})
+    ids = {f.rule_id for f in res.findings if f.status == "review"}
+    assert {"BAN-006", "BAN-013"} <= ids
+    # OCR 이 표의 숫자를 붙여 읽은 60544.0% 같은 값은 환급률 주장으로 보지 않는다
+    junk = check_file([page("해지환급금 표 60544.0% 20000.0%")], RULES, {})
+    assert not [f for f in junk.findings if f.rule_id == "BAN-013"]
+
+
+def test_loan001_missing_disclosure_and_complete():
+    res = check_file([page("7년 직접 납입 + 3년 약관대출 활용 플랜", "약관대출 이율 연 3.75%(단리 가정)")], RULES, {})
+    ls = [f for f in res.findings if f.rule_id == "LOAN-001"]
+    assert len(ls) == 3 and all(f.status == "review" for f in ls)      # 이율변동·연체실효·원금손실
+    res2 = check_file([page("약관대출 활용", "대출이율은 변동될 수 있습니다",
+                            "이자를 연체하면 계약이 실효됩니다", "원금 손실이 발생할 수 있습니다")], RULES, {})
+    ls2 = [f for f in res2.findings if f.rule_id == "LOAN-001"]
+    assert len(ls2) == 1 and ls2[0].status == "ok"
+
+
+def test_req007_identity():
+    res = check_file([page("(무)라이나생명 다재다능1540보험", "라이나생명 설계사 등록번호 1234")], RULES, {})
+    assert [x for x in res.findings if x.rule_id == "REQ-007"][0].status == "ok"
+    res2 = check_file([page("치아보험 최대 보장")], RULES, {})
+    g = [x for x in res2.findings if x.rule_id == "REQ-007"][0]
+    assert g.status == "review" and "보험회사명" in g.title
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
