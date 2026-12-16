@@ -18,6 +18,7 @@ from PIL import Image
 KST = timezone(timedelta(hours=9))
 COLLECTED_AT = "2026-12-16T10:30:00+09:00"     # 최초 수집 시각(고정 — 재현 시에도 같은 값 기록)
 PREFIX = "experiments/pilot_nonlife_20261216/images"
+PKG_DIR = "experiments/pilot_nonlife_20261216"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 DTC = "https://direct.lina.co.kr/"
@@ -252,8 +253,7 @@ def main(images_dir: str, out_path: str) -> None:
     # SHA256SUMS.txt (정렬된 id 순 + manifest.json)
     lines = ["%s  %s" % (r["sha256"], r["file"]) for r in sorted(out, key=lambda x: x["id"])]
     mp = out_path
-    lines.append("%s  %s/manifest.json" % (hashlib.sha256(open(mp, "rb").read()).hexdigest(),
-                                           os.path.basename(HERE) and "experiments/pilot_nonlife_20261216"))
+    lines.append("%s  %s/manifest.json" % (hashlib.sha256(open(mp, "rb").read()).hexdigest(), PKG_DIR))
     sums_path = os.path.join(os.path.dirname(os.path.abspath(out_path)), "SHA256SUMS.txt")
     with open(sums_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

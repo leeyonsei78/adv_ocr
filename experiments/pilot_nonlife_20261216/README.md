@@ -82,8 +82,8 @@
 
 ```bash
 # 0) 이미지 원본은 비공개 보관 폴더에 있어야 한다 — 먼저 SHA-256 으로 대조한다.
-cd experiments/pilot_nonlife_20261216
-sha256sum -c SHA256SUMS.txt        # 이미지 경로가 experiments/pilot_nonlife_20261216/images/... 기준이다
+#    SHA256SUMS.txt 의 경로가 저장소 루트 기준이므로 루트에서 실행한다.
+sha256sum -c experiments/pilot_nonlife_20261216/SHA256SUMS.txt
 
 # 1) 메타데이터 재생성 (이미지 폴더 경로를 인자로)
 python3 experiments/pilot_nonlife_20261216/build_manifest.py /path/to/adv_ocr_pilot_nonlife/images
@@ -106,6 +106,9 @@ scripts\run_docker.bat D:\path\to\adv_ocr_pilot_nonlife\images         # Windows
 - **엔진 주의**: 이 패키지의 커밋된 결과는 `rapidocr_onnxruntime` + `korean_PP-OCRv5_mobile_rec`
   ONNX 모델 실측이다(1차 파일럿과 같은 엔진). `--engine paddle`(저장소 기본)로 다시 돌리면
   `run_metadata.json`의 `engine` 항목이 달라진다 — **엔진별 결과는 같은 표에 섞지 않는다**.
+- `run_metadata.json`의 `git_head: 3e79b1e`·`git_dirty: true` 는 **실행 시점의 기록**이다. 이 패키지는
+  실행 직후 커밋됐고, 이후 바뀐 것은 체크섬 경로 표기와 `manifest.json`의 `regenerated_at` 뿐이다
+  (스크립트·규칙 파일·이미지 해시는 실행 후 그대로다).
 - 실행 환경 주의: 항목마다 자식 프로세스를 띄운다. 2250x7257 초장형을 포함한 여러 장을 한
   프로세스에서 연속 처리하면 메모리 누적으로 4GB 환경에서 강제 종료되는 것을 실측으로 확인했다.
 

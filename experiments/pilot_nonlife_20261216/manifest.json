@@ -379,7 +379,7 @@
       "note": "삼성화재 메인의 비주얼 배너 이미지 레이어(투명 PNG 1020x1020). 삼성화재는 메인·이벤트 페이지 문구를 모두 HTML 텍스트로 렌더링해(예: 이벤트 페이지 F_100_010_107.html에 이미지 0건) 이미지 광고 파일이 거의 없음 — HTML+PNG 분리 구조의 극단 표본."
     }
   ],
-  "regenerated_at": "2026-12-16T10:42:16+09:00",
+  "regenerated_at": "2026-12-16T11:42:30+09:00",
   "regenerated_from_images_dir": "experiments/pilot_nonlife_20261216/images",
   "note": "이미지 원본은 저작권·비공개 보관 원칙에 따라 커밋하지 않는다(.gitignore experiments/*/images/)."
 }
