@@ -1,0 +1,19 @@
+# Docker 빌드 문맥에서 빼는 것들 (이미지 크기·원본 유출 방지)
+.git
+.venv
+__pycache__
+.pytest_cache
+_work
+output
+wheels
+config/history
+config/run.env
+
+# 실험 이미지 원본은 저작권·비공개 보관 원칙 — 이미지에 굽지 않고 -v 로 읽기 전용 마운트한다
+experiments/*/images
+experiments/**/images
+adv_ocr_pilot
+adv_ocr_pilot_nonlife
+
+*.pyc
+*.zip

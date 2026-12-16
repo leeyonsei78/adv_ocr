@@ -18,6 +18,27 @@ config/
 tests/   단위 테스트(test_core.py), 샘플 생성(make_samples.py)
 ```
 
+## 실험 패키지(재현 기록)와 Docker
+
+실제 보험사 공개 광고로 돌린 실측 기록을 `experiments/` 에 둔다. **이미지 원본은 저작권·비공개 보관 원칙에 따라
+커밋하지 않고**(`.gitignore` 의 `experiments/**/images/`), 메타데이터(출처 URL·해시)·스크립트·결과만 올린다.
+
+| 패키지 | 표본 | 내용 |
+|---|---|---|
+| `experiments/pilot_20261216/` | 생명보험 12건 | 1차 파일럿 (조건 A 이미지 단독 / 조건 B alt 결합) |
+| `experiments/pilot_nonlife_20261216/` | 라이나 13건 + 손보 6건 = 19건 | 2차: 전처리 변형(통짜/타일/곡선 조각) × 조건(A / A_full / B) |
+
+두 패키지 모두 `README.md`(설계·재현법), `pilot_summary.md`(결과 요약), `pilot_results.json`(항목별 판정 원본),
+`run_metadata.json`(엔진·모델·규칙 판·입력 해시)을 함께 커밋한다. 이미지를 다시 모아 SHA-256이 같으면 같은 판정이 재현된다.
+
+Docker 로 한 번에 돌리려면(모델은 저장소 `models/` 를 쓰므로 오프라인 실행 가능, 기본 `--network none`):
+
+```bash
+docker build -t adreview:pilot .                       # Python 3.10 + tesseract(kor) + paddleocr + paddlex
+scripts/run_docker.sh   /path/to/images                # Linux/Mac — 이미지 폴더를 읽기 전용 마운트
+scripts\run_docker.bat  D:\path\to\images              # Windows
+```
+
 ## 사용법
 ```bash
 # 1) 기준 문서 색인 (규정이 바뀔 때만 다시 실행). reference_docs/ 에 hwp, docx, pdf 를 넣는다.

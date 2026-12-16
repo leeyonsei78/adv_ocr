@@ -1,0 +1,51 @@
+{
+  "run_started_at_kst": "2026-12-16T11:23:24+09:00",
+  "run_finished_at_kst": "2026-12-16T11:24:48+09:00",
+  "duration_seconds": 84.5,
+  "git_head": "3e79b1ea6f34e76b7a29aec1797db78f1b04eba8",
+  "git_dirty": true,
+  "python_version": "3.12.16",
+  "platform": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+  "engine": {
+    "name": "rapidocr_onnxruntime",
+    "candidates": {
+      "paddle": {
+        "installed": true,
+        "version": "3.8.0",
+        "paddlepaddle": "3.3.1"
+      },
+      "rapidocr_onnxruntime": {
+        "installed": true,
+        "version": "1.4.4",
+        "onnxruntime": "1.31.1"
+      },
+      "tesseract": {
+        "installed": false
+      }
+    },
+    "rapidocr_rec_model": "/workspace/.cache/adv_ocr_ko/korean_PP-OCRv5_mobile_rec.onnx"
+  },
+  "rules_version_sha12": "4137ac9d3fb1",
+  "preprocessing_variants": {
+    "whole": "전체 이미지 1회 인식 (파일럿과 동일)",
+    "tiles": "세로 타일 높이 1200px, 겹침 100px, 원본 배율",
+    "arc": "하단 30%(최대 250px) 띠를 폭 120px·간격 80px·높이 165px 조각으로 잘라 4배 확대(빈 조각 std<8.0 생략), 적용 항목: ['db_02', 'db_03', 'kb_01', 'sf_01']"
+  },
+  "execution": "항목당 자식 프로세스(spawn), 동시 2개 — 메모리 상한을 이미지 1장으로 고정",
+  "input_images_dir": "experiments/pilot_nonlife_20261216/images",
+  "input_images_sha256_matched": true,
+  "input_images_count": 19,
+  "output_files": {
+    "pilot_results.json": "25df5008eda2b648175e02ef73dbb195fe3368ee9f76c47283101ac8c9ae4f65",
+    "pilot_summary.md": "7e840fe8154271905dfb24bb9fd64cee020862160a607a30d0e689e57190bed1"
+  },
+  "environment_notes": [
+    "이 실행 환경은 Linux(해외 IP)이다. OCR 은 rapidocr_onnxruntime + PaddlePaddle 공식 korean_PP-OCRv5_mobile_rec ONNX 모델로 돌렸다 — 파일럿 12건(pilot_20261216)과 같은 엔진·같은 모델이다.",
+    "저장소 기본 엔진은 PaddleOCR(paddlepaddle+paddleocr; Dockerfile·scripts/run_docker.sh 가 설치)이다. 같은 스크립트에 --engine paddle 로 재실행하면 engine 항목이 달라지므로, 엔진별 결과는 같은 표에 섞지 말고 별도 실측으로 기록한다.",
+    "기준일은 수집일 2026-12-16 으로 고정했다(today 고정 — 심의 유효기간 판정 재현용).",
+    "곡선(원호) 심의필·타일 분할은 별도 OCR 모델이 아니라 '같은 엔진에 넣는 이미지 조각'만 바꾼 조건이다.",
+    "조각(tile/arc) 인식에서는 엔진의 1.5배 보조 패스를 끄고(조각 자체를 확대·분할), arc 는 빈 조각(std<8)을 건너뛴다 — 조각별 설정은 preprocessing_variants 에 기록.",
+    "2250x7257 초장형을 포함한 여러 장을 한 프로세스에서 연속 처리하면 메모리가 누적되어 4GB 환경에서 강제 종료되므로, 항목마다 자식 프로세스를 새로 띄운다."
+  ],
+  "output_files_note": "pilot_summary.md 는 실측 스크립트가 끝난 뒤(결과를 읽어) 작성되므로, 그 해시는 사후에 기록했다. pilot_results.json 해시는 실행 종료 시점에 스크립트가 기록한 값이다."
+}
