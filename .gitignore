@@ -13,3 +13,9 @@ config/run.env
 experiments/pilot_20261216/images/
 experiments/*/images/
 experiments/**/images/
+
+# 비공개 원문·출처 매핑: 저장소 밖에만 보관
+sources_private.json
+sources_private.csv
+*_private.csv
+*_private.json
