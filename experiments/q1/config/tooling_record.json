@@ -1,0 +1,30 @@
+{
+  "study_id": "adv_ocr_q1",
+  "recorded_at_utc": "2026-12-17T13:45:17.7027733Z",
+  "seven_zip": {
+    "package_id": "7zip.7zip",
+    "version": "26.06",
+    "path": "C:\\Program Files\\7-Zip\\7z.exe",
+    "verification": "file_version"
+  },
+  "ollama_preparation": {
+    "qwen2.5vl:7b": {
+      "status": "pulled",
+      "id": "5ced39dfa4ba",
+      "size": "6.0 GB",
+      "inference_status": "held"
+    },
+    "minicpm-v:8b": {
+      "status": "pulled",
+      "id": "c92bfad01205",
+      "size": "5.5 GB",
+      "inference_status": "held"
+    }
+  },
+  "policy": {
+    "tonight": "do_not_run_or_unload_ollama_models",
+    "q1_inference_start": "after_llama_experiment_and_user_confirmation",
+    "cloud_api": "not_used"
+  },
+  "note": "The two approved vision-language models were pulled only; no model inference or unload operation was performed by this preparation step."
+}
