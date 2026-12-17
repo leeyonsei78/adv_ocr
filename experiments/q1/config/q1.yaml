@@ -1,0 +1,85 @@
+study_id: adv_ocr_q1
+protocol_version: q1-protocol-v0.1
+status: DRAFT
+approval:
+  approver: null
+  approved_at_utc: null
+  evidence: null
+data:
+  main_scope: third_party_public_ads_only
+  excluded_group_label: private_exclude_group
+  excluded_ads_track: experiments/q1_own
+  development_target_ads: 60
+  natural_evaluation_target_ads: 170
+  injected_target_images: 500
+  split_seed: 42
+  source_mapping: outside_repository/sources_private.json
+  image_root: C:/adv_ocr_data/q1/images/pilot_recollect
+  url_policy: public_no_login_robots_respecting_interval_ge_2s
+conditions:
+  A:
+    name: image_only
+    inputs: [image]
+  B:
+    name: image_plus_metadata
+    inputs: [image, fixed_alt, fixed_page_text]
+  S6:
+    name: paddleocr_text_only
+    inputs: [frozen_s1_paddleocr_raw_text]
+    excludes: [image, rule_result, labels, reviewer_opinion, other_system_results]
+systems:
+  S1:
+    engine: rules_v2_paddleocr_ppocrv5
+  S2:
+    engine: rules_v2_rapidocr
+  S3:
+    engine: rules_v2_tesseract_kor
+  S4:
+    engine: local_ollama_vlm
+    models:
+      gemma4:12b:
+        context_length: 262144
+        vision: true
+      gemma4:26b:
+        context_length: 262144
+        vision: true
+      qwen2.5vl:7b:
+        context_length: null
+        vision: pending_ollama_show
+      minicpm-v:8b:
+        context_length: null
+        vision: pending_ollama_show
+  S5:
+    engine: fixed_s1_plus_one_development_selected_model
+    selected_model: null
+    selection_rule: null
+  S6:
+    engine: frozen_paddleocr_text_plus_local_text_llm
+    models:
+      exaone3.5:7.8b:
+        context_length: 32768
+      qwen2.5:32b:
+        context_length: 32768
+      gemma4:12b:
+        context_length: 262144
+      gemma4:26b:
+        context_length: 262144
+runtime:
+  temperature: 0
+  seed: 42
+  top_p: 1
+  timeout_seconds: null
+  one_model_at_a_time: true
+  keep_alive: 0
+  ollama_endpoint: localhost:11434
+  cloud_api: forbidden
+  other_model_loaded_action: HOLD
+retry:
+  new_attempt_id: true
+  parent_run_id_required: true
+  preserve_failures: true
+anonymization:
+  public_insurer_format: 보험사 A, 보험사 B, 보험사 C
+  private_mapping_files:
+    - sources_private.json
+    - sources_private.csv

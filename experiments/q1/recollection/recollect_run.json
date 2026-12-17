@@ -1,0 +1,22 @@
+{
+  "study": "adv_ocr_q1",
+  "attempt_id": "recollect_attempt_001",
+  "started_utc": "2026-12-17T13:17:23.803179+00:00",
+  "finished_utc": "2026-12-17T13:19:00.431271+00:00",
+  "status": "RECORDED",
+  "summary": {
+    "total": 31,
+    "match": 1,
+    "changed": 6,
+    "unavailable": 24,
+    "q1_own": 14,
+    "q1_dev_candidate": 17
+  },
+  "classification_check": {
+    "expected_q1_own": 14,
+    "observed_q1_own": 14,
+    "expected_q1_dev_candidate": 17,
+    "observed_q1_dev_candidate": 17
+  },
+  "note": "광고 이미지 내용은 열람하지 않고 URL 응답 바이트와 SHA-256만 기록함."
+}
