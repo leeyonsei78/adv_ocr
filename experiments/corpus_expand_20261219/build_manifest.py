@@ -4,9 +4,8 @@
 - official_sources.json + sns_ga_sources.json 을 합쳐 이미지 1장당 1줄인 metadata.jsonl 을 쓴다.
 - 각 레코드의 파일 존재·SHA-256·해상도·최소 크기(가로·세로 200px)를 다시 계산해 대조한다.
 - 기존 49건 SHA-256 및 신규 내부 중복(SHA-256·URL)을 확인한다.
-- manifest.sha256 은 `sha256sum -c` 형식의 체크섬 목록(이미지 원본 + 메타·스크립트).
-  이미지 원본은 저작권·비공개 보관 원칙으로 커밋하지 않으므로(.gitignore),
-  저장소만 받은 곳에서는 이미지 줄이 "No such file" 로 나오고 메타데이터 줄만 통과한다.
+- manifest.sha256 은 `sha256sum -c` 형식의 체크섬 목록(이미지 원본 100개 + 메타·스크립트).
+  2026-12-19 사용자 지시로 이미지 원본도 저장소에 포함하므로, 저장소를 받은 곳에서 그대로 검증된다.
 """
 from __future__ import annotations
 
@@ -105,10 +104,10 @@ def main() -> int:
         files.append(HERE / "README.md")
     lines = [
         "# corpus_expand_20261219 SHA-256 체크섬 (2026-12-19)",
-        "# official/, sns_ga/ 이미지 원본은 저작권·비공개 보관 원칙으로 커밋하지 않는다(.gitignore).",
-        "# 이미지 원본은 연구 PC의 같은 폴더에 있을 때만 검증된다:",
+        "# official/, sns_ga/ 이미지 원본 100건도 저장소에 포함한다(2026-12-19 사용자 지시).",
+        "# 저장소를 받은 곳에서 전체 검증:",
         "#   cd experiments/corpus_expand_20261219 && sha256sum -c manifest.sha256",
-        "# 저장소만 받은 곳에서 메타데이터만 검증하려면:",
+        "# 메타데이터 줄만 검증하려면:",
         "#   grep -v -E '  (official|sns_ga)/' manifest.sha256 | sha256sum -c -",
         "",
     ]

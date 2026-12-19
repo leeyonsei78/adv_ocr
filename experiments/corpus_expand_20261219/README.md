@@ -5,14 +5,14 @@
 합쳐 **100건**을 새로 수집한 패키지다. 기존 49건(생보 12 + 라이나·손보 19 + 인터넷 의심 18)과
 URL·SHA-256이 겹치는 항목은 0건이다.
 
-## 0) 저작권·보관 원칙 (기존 패키지와 동일)
+## 0) 저작권·보관 원칙
 
 - 수집 이미지는 각 권리자(보험사·블로그 작성자 등)가 공개한 광고물로 저작권이 있다.
-  **연구 목적 로컬 보관 전용**이며 외부 재배포·업로드·공개 저장소 커밋을 하지 않는다.
-- 따라서 이 폴더에는 이미지 원본(`official/`, `sns_ga/`)을 커밋하지 **않는다**.
-  저장소 루트 `.gitignore`에 두 폴더를 추가해 원천 차단했고, 깃허브에는 메타데이터
-  (`metadata.jsonl`, `*_sources.json`)·`manifest.sha256`·수집/검증 스크립트만 올린다.
-- 이미지 원본 보관 위치: `experiments/corpus_expand_20261219/official/`, `.../sns_ga/` (연구 PC 로컬).
+- **2026-12-19 사용자 지시**("광고물은 깃허브에 모두 올려줘. 어짜피 인터넷에서 보는 것임")에 따라,
+  이미지 원본 100건(`official/`, `sns_ga/`)을 이 공개 저장소에 **모두 포함**한다.
+  (그 전까지는 `.gitignore`로 두 폴더를 제외했으나 그 규칙을 해제했다.)
+- 출처는 `metadata.jsonl`의 `page_url`·`image_url`에, 파일 무결성은 `manifest.sha256`에 기록한다.
+- 이미지 원본 위치: `experiments/corpus_expand_20261219/official/`, `.../sns_ga/`.
 - `metadata.jsonl`의 `title`·`page_text_snippet`·`alt`에서 전화번호 형태는 `[전화번호]`로 마스킹했다.
 - 공개 페이지만 열람했다(로그인·개인정보 입력·결제 없음).
 
@@ -75,7 +75,7 @@ URL·SHA-256이 겹치는 항목은 0건이다.
 | 파일 | 내용 |
 |---|---|
 | `metadata.jsonl` | 이미지 1장당 1줄(100줄). 아래 필드 참고 |
-| `manifest.sha256` | `sha256sum -c` 형식 체크섬(이미지 100개 + 메타·스크립트). 이미지 원본은 로컬에 있을 때만 검증됨 |
+| `manifest.sha256` | `sha256sum -c` 형식 체크섬(이미지 100개 + 메타·스크립트, 총 111개) |
 | `official_sources.json` / `sns_ga_sources.json` | 수집 스크립트가 기록한 원본 레코드(metadata.jsonl과 같은 내용) |
 | `collect_official.py` | 군 A 수집 스크립트(목록·원본 다운로드·교보 캡처 크롭본 반영) |
 | `collect_sns_ga.py` | 군 B 수집 스크립트(네이버 블로그 검색 → 글 본문 이미지) |
@@ -83,7 +83,7 @@ URL·SHA-256이 겹치는 항목은 0건이다.
 | `verify_rule_v2_offline.py` | 규칙 v2 오프라인 실행 확인(로컬 OCR + `adreview` 규칙, API 키 없음) |
 | `rule_v2_offline_check.json` | 위 확인 결과(새 표본 5장의 판정 건수·규칙 ID만 기록, 문구 비저장) |
 | `existing_49_exclusions.json` | 기존 49건 SHA-256 72개 + 공개 URL(생보 12 + 손보 19) |
-| `official/`, `sns_ga/` | 이미지 원본(로컬 전용, **커밋 안 함**) |
+| `official/`, `sns_ga/` | 이미지 원본 100건(공식 50 + SNS·GA 50, 약 28MB) — 저장소 포함 |
 
 ### `metadata.jsonl` 필드
 
@@ -138,11 +138,11 @@ URL·SHA-256이 겹치는 항목은 0건이다.
 ```bash
 cd experiments/corpus_expand_20261219
 
-# 1) 검증(저장소만 받은 경우: 메타데이터 줄만 검증)
-grep -v -E '  (official|sns_ga)/' manifest.sha256 | sha256sum -c -
-
-# 2) 이미지 원본이 같은 폴더에 있으면 전체 검증
+# 1) 전체 검증(저장소를 받으면 이미지 100건 포함 111개 파일 모두 검증)
 sha256sum -c manifest.sha256
+
+# 2) 메타데이터 줄만 검증
+grep -v -E '  (official|sns_ga)/' manifest.sha256 | sha256sum -c -
 
 # 3) 메타데이터 재생성(이미지 재계산·중복·크기 검증 후 metadata.jsonl / manifest.sha256 덮어씀)
 python3 build_manifest.py

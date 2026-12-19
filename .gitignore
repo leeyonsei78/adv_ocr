@@ -14,6 +14,5 @@ experiments/pilot_20261216/images/
 experiments/*/images/
 experiments/**/images/
 
-# corpus_expand_20261219 이미지 원본(official/, sns_ga/): 저작권·비공개 보관 원칙 — 커밋 금지
-experiments/corpus_expand_20261219/official/
-experiments/corpus_expand_20261219/sns_ga/
+# corpus_expand_20261219 이미지 원본(official/, sns_ga/): 2026-12-19 사용자 지시로 저장소에 포함한다
+# ("광고물은 깃허브에 모두 올려줘. 어짜피 인터넷에서 보는 것임" — 공개 저장소에 이미지 100건 커밋)

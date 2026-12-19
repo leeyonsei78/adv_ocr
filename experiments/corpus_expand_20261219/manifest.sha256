@@ -1,8 +1,8 @@
 # corpus_expand_20261219 SHA-256 체크섬 (2026-12-19)
-# official/, sns_ga/ 이미지 원본은 저작권·비공개 보관 원칙으로 커밋하지 않는다(.gitignore).
-# 이미지 원본은 연구 PC의 같은 폴더에 있을 때만 검증된다:
+# official/, sns_ga/ 이미지 원본 100건도 저장소에 포함한다(2026-12-19 사용자 지시).
+# 저장소를 받은 곳에서 전체 검증:
 #   cd experiments/corpus_expand_20261219 && sha256sum -c manifest.sha256
-# 저장소만 받은 곳에서 메타데이터만 검증하려면:
+# 메타데이터 줄만 검증하려면:
 #   grep -v -E '  (official|sns_ga)/' manifest.sha256 | sha256sum -c -
 
 3d28cdee92b52759abbb9dc988258d821b846093f1e3b1cf4b3130c89fa4160f  official/db_01.png
@@ -113,5 +113,5 @@ ef9c4fba4bb2dba5d2e3f8702e51f80b15fc7a3cd1e907feb98a08ead525cd4b  sns_ga/sns_049
 1d24cf227178a98c6b3e8d9d60fbe3004872d2af74ee3c98287ba2f2681b883f  collect_official.py
 df9afa583e4ddf944304c018dbccd0d8fdbfef14b2e52a904d6f8354ed30e5e7  collect_sns_ga.py
 8f1bae21fc37a33e77f8ec08986b0710f70ccba40a563ca565fc63507a928278  verify_rule_v2_offline.py
-f365c64859df0820102eba86a1cf96395fb9fe5842fce4872ef030d0c7657e2d  build_manifest.py
-b001f3baaa568229874badff46f8bd20e20c9d81645c489359273538105da7b6  README.md
+463da2f4c45b6ef98e0bd34af3d76f55eacdb4589d98f8dc51f9053c316f4326  build_manifest.py
+d48b651aff75e6fea1c01122c765abc71d0f0bfbf466fe378a7162df4a75a082  README.md
