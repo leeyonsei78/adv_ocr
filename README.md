@@ -27,6 +27,7 @@ tests/   단위 테스트(test_core.py), 샘플 생성(make_samples.py)
 |---|---|---|
 | `experiments/pilot_20261216/` | 생명보험 12건 | 1차 파일럿 (조건 A 이미지 단독 / 조건 B alt 결합) |
 | `experiments/pilot_nonlife_20261216/` | 라이나 13건 + 손보 6건 = 19건 | 2차: 전처리 변형(통짜/타일/곡선 조각) × 조건(A / A_full / B) |
+| `experiments/corpus_expand_20261219/` | 공식 배너·카드 50건 + SNS·블로그 50건 = 100건 | 3차: 표본 확장(6개 보험사 공식 홈페이지·공식 블로그 + 네이버 블로그 보험 광고 카드뉴스, 기존 49건과 URL·SHA-256 중복 0) |
 
 두 패키지 모두 `README.md`(설계·재현법), `pilot_summary.md`(결과 요약), `pilot_results.json`(항목별 판정 원본),
 `run_metadata.json`(엔진·모델·규칙 판·입력 해시)을 함께 커밋한다. 이미지를 다시 모아 SHA-256이 같으면 같은 판정이 재현된다.

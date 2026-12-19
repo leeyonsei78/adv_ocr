@@ -1,0 +1,116 @@
+{
+  "note": "규칙 v2 오프라인 실행 확인 — API 키 미사용, 로컬 OCR(rapidocr) + adreview.checks.check_file",
+  "checked_at": "2026-12-19T11:09:30+09:00",
+  "adreview_root": "/workspace/work/adv_ocr",
+  "rules_yaml_sha256_12": "b126a60ce67a",
+  "ocr_engine": "rapidocr_onnxruntime + ~/.cache/adv_ocr_ko/korean_PP-OCRv5_mobile_rec.onnx",
+  "today": "2026-12-19",
+  "samples": [
+    {
+      "id": "meritz_01",
+      "file": "experiments/corpus_expand_20261219/official/meritz_01.png",
+      "ocr_blocks": 13,
+      "findings": 9,
+      "status": {
+        "review": 7,
+        "ok": 1,
+        "info": 1
+      },
+      "rule_counts": {
+        "REQ-001": 1,
+        "REQ-002": 1,
+        "REQ-003": 1,
+        "REQ-004": 1,
+        "REQ-005": 1,
+        "REQ-006": 1,
+        "REQ-007": 1,
+        "STAMP-001": 1,
+        "SYS-PRODUCT": 1
+      }
+    },
+    {
+      "id": "hanwha_05",
+      "file": "experiments/corpus_expand_20261219/official/hanwha_05.png",
+      "ocr_blocks": 5,
+      "findings": 9,
+      "status": {
+        "review": 8,
+        "info": 1
+      },
+      "rule_counts": {
+        "REQ-001": 1,
+        "REQ-002": 1,
+        "REQ-003": 1,
+        "REQ-004": 1,
+        "REQ-005": 1,
+        "REQ-006": 1,
+        "REQ-007": 1,
+        "STAMP-001": 1,
+        "SYS-PRODUCT": 1
+      }
+    },
+    {
+      "id": "db_01",
+      "file": "experiments/corpus_expand_20261219/official/db_01.png",
+      "ocr_blocks": 5,
+      "findings": 9,
+      "status": {
+        "review": 8,
+        "info": 1
+      },
+      "rule_counts": {
+        "REQ-001": 1,
+        "REQ-002": 1,
+        "REQ-003": 1,
+        "REQ-004": 1,
+        "REQ-005": 1,
+        "REQ-006": 1,
+        "REQ-007": 1,
+        "STAMP-001": 1,
+        "SYS-PRODUCT": 1
+      }
+    },
+    {
+      "id": "sns_001",
+      "file": "experiments/corpus_expand_20261219/sns_ga/sns_001.jpg",
+      "ocr_blocks": 15,
+      "findings": 9,
+      "status": {
+        "review": 8,
+        "info": 1
+      },
+      "rule_counts": {
+        "REQ-001": 1,
+        "REQ-002": 1,
+        "REQ-003": 1,
+        "REQ-004": 1,
+        "REQ-005": 1,
+        "REQ-006": 1,
+        "REQ-007": 1,
+        "STAMP-001": 1,
+        "SYS-PRODUCT": 1
+      }
+    },
+    {
+      "id": "sns_021",
+      "file": "experiments/corpus_expand_20261219/sns_ga/sns_021.png",
+      "ocr_blocks": 29,
+      "findings": 9,
+      "status": {
+        "review": 8,
+        "info": 1
+      },
+      "rule_counts": {
+        "REQ-001": 1,
+        "REQ-002": 1,
+        "REQ-003": 1,
+        "REQ-004": 1,
+        "REQ-005": 1,
+        "REQ-006": 1,
+        "REQ-007": 1,
+        "STAMP-001": 1,
+        "SYS-PRODUCT": 1
+      }
+    }
+  ]
+}

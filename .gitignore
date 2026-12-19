@@ -13,3 +13,7 @@ config/run.env
 experiments/pilot_20261216/images/
 experiments/*/images/
 experiments/**/images/
+
+# corpus_expand_20261219 이미지 원본(official/, sns_ga/): 저작권·비공개 보관 원칙 — 커밋 금지
+experiments/corpus_expand_20261219/official/
+experiments/corpus_expand_20261219/sns_ga/
