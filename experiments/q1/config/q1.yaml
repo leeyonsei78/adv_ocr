@@ -1,5 +1,5 @@
 study_id: adv_ocr_q1
-protocol_version: q1-protocol-v0.1
+protocol_version: q1-protocol-v0.2
 status: DRAFT
 approval:
   approver: null
@@ -9,8 +9,14 @@ data:
   main_scope: third_party_public_ads_only
   excluded_group_label: private_exclude_group
   excluded_ads_track: experiments/q1_own
-  development_target_ads: 60
-  natural_evaluation_target_ads: 170
+  development_target_ads: 30
+  natural_evaluation_target_ads: 108
+  final_test_ads: 108
+  collection_total_ads: 138
+  collection_failures_exclusions: 79
+  no_further_collection: true
+  corpus_expand_auxiliary_ads: 100
+  corpus_expand_overlap_by_sha256: 0
   injected_target_images: 500
   split_seed: 42
   source_mapping: outside_repository/sources_private.json

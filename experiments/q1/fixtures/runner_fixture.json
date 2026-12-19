@@ -1,0 +1,21 @@
+{
+  "description": "Synthetic-only Q1 runner fixture; not collected advertising data.",
+  "units": [
+    {
+      "unit_id": "fixture_001",
+      "ocr_text": "approved synthetic text",
+      "expected": {
+        "checks": []
+      }
+    },
+    {
+      "unit_id": "fixture_002",
+      "ocr_text": "synthetic text with marker",
+      "expected": {
+        "checks": [
+          "synthetic_check_needed"
+        ]
+      }
+    }
+  ]
+}

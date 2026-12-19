@@ -1,0 +1,13 @@
+{
+  "q1_source": "q1_collect_out2",
+  "q1_manifest_records": 138,
+  "q1_image_hash_records": 138,
+  "q1_image_hash_matches": 138,
+  "corpus_source": "experiments/corpus_expand_20261219/manifest.sha256",
+  "corpus_image_records": 100,
+  "comparison_key": "sha256",
+  "overlap_count": 0,
+  "overlap_records": [],
+  "decision": "corpus_expand_20261219 is development/auxiliary only; it is not added to q1 test.",
+  "test_exclusions_due_to_overlap": []
+}
