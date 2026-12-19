@@ -16,3 +16,7 @@ experiments/**/images/
 
 # corpus_expand_20261219 이미지 원본(official/, sns_ga/): 2026-12-19 사용자 지시로 저장소에 포함한다
 # ("광고물은 깃허브에 모두 올려줘. 어짜피 인터넷에서 보는 것임" — 공개 저장소에 이미지 100건 커밋)
+
+# corpus_expand_20261219 배치 실행 결과물(out/: 리포트·주석 이미지·청크 중간 산출물) — 집 PC 실행 결과는 커밋하지 않는다
+# (요약만 필요하면 summary_100.json / summary_100.md 를 골라 따로 보관)
+experiments/corpus_expand_20261219/out/
